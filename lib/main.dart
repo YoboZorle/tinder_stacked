@@ -84,7 +84,7 @@ const List<AnalyticsCardData> _initialCards = [
     matchAge: 27,
     matchTagline: 'Coastal breeze chaser & late-night vinyl DJ',
     bio:
-        'Always down for spontaneous rooftop sunsets, breezy ferry rides to Brooklyn, and finding the sharpest espresso in town.',
+    'Always down for spontaneous rooftop sunsets, breezy ferry rides to Brooklyn, and finding the sharpest espresso in town.',
     interests: ['Sailing', 'Vinyl', 'Espresso', 'Film Photo'],
     galleryGradients: [
       [Color(0xFFB4C6FC), Color(0xFF0047FF), Color(0xFF061036)],
@@ -111,7 +111,7 @@ const List<AnalyticsCardData> _initialCards = [
     matchAge: 26,
     matchTagline: 'Golden-hour architect & weekend road-tripper',
     bio:
-        'Chasing 29°C sunny days, warm evening walks, and honest conversations. Looking for someone intentional, curious, and playful.',
+    'Chasing 29°C sunny days, warm evening walks, and honest conversations. Looking for someone intentional, curious, and playful.',
     interests: ['Golden Hour', 'Architecture', 'Running', 'Street Food'],
     galleryGradients: [
       [Color(0xFFFF2A3B), Color(0xFF7D0A2E), Color(0xFF2A0518)],
@@ -138,7 +138,7 @@ const List<AnalyticsCardData> _initialCards = [
     matchAge: 28,
     matchTagline: 'Botanical illustrator & trail hiker',
     bio:
-        'Fresh air mornings, quiet bookshops, and farmers markets on Sundays. Let’s trade playlists and plan a cabin weekend.',
+    'Fresh air mornings, quiet bookshops, and farmers markets on Sundays. Let’s trade playlists and plan a cabin weekend.',
     interests: ['Trail Hikes', 'Botanicals', 'Indie Books', 'Matcha'],
     galleryGradients: [
       [Color(0xFF84CC16), Color(0xFF064E3B), Color(0xFF022C22)],
@@ -165,7 +165,7 @@ const List<AnalyticsCardData> _initialCards = [
     matchAge: 29,
     matchTagline: 'Ceramicist & surf-curious city dweller',
     bio:
-        'Moderate sun, creative energy, and zero rush. Into handmade tableware, thrift finds, and cooking pasta from scratch.',
+    'Moderate sun, creative energy, and zero rush. Into handmade tableware, thrift finds, and cooking pasta from scratch.',
     interests: ['Ceramics', 'Cooking', 'Thrift Hunting', 'Jazz'],
     galleryGradients: [
       [Color(0xFFFBBF24), Color(0xFF9A3412), Color(0xFF2B0E05)],
@@ -199,7 +199,6 @@ class DeckStyleConfig {
   double secondTopOffset; // negative raises it above front card
   double secondSlant; // radians
   double secondDim;
-  double secondOpacity;
   double secondRadius;
 
   // Index 2 (Third / Last Card behind)
@@ -207,7 +206,6 @@ class DeckStyleConfig {
   double thirdTopOffset; // negative raises it above front card
   double thirdSlant; // radians
   double thirdDim;
-  double thirdOpacity;
   double thirdRadius;
 
   DeckStyleConfig({
@@ -223,13 +221,11 @@ class DeckStyleConfig {
     this.secondTopOffset = -20.0,
     this.secondSlant = 0.058,
     this.secondDim = 0.20,
-    this.secondOpacity = 0.92,
     this.secondRadius = 22.0,
     this.thirdWidthFactor = 0.58,
     this.thirdTopOffset = -35.0,
     this.thirdSlant = -0.026,
-    this.thirdDim = 0.74,
-    this.thirdOpacity = 1,
+    this.thirdDim = 0.62,
     this.thirdRadius = 18.0,
   });
 
@@ -244,15 +240,13 @@ class DeckStyleConfig {
     bottomBarHeight = 75.0;
     secondWidthFactor = 0.78;
     secondTopOffset = -20.0;
-    secondSlant = -0.058;
+    secondSlant = 0.058;
     secondDim = 0.20;
-    secondOpacity = 0.92;
     secondRadius = 22.0;
     thirdWidthFactor = 0.58;
     thirdTopOffset = -35.0;
     thirdSlant = -0.026;
-    thirdDim = 0.74;
-    thirdOpacity = 1;
+    thirdDim = 0.62;
     thirdRadius = 18.0;
   }
 
@@ -271,13 +265,11 @@ DeckStyleConfig(
   secondTopOffset: ${secondTopOffset.toStringAsFixed(1)},
   secondSlant: ${secondSlant.toStringAsFixed(3)},
   secondDim: ${secondDim.toStringAsFixed(2)},
-  secondOpacity: ${secondOpacity.toStringAsFixed(2)},
   secondRadius: ${secondRadius.toStringAsFixed(1)},
   thirdWidthFactor: ${thirdWidthFactor.toStringAsFixed(2)},
   thirdTopOffset: ${thirdTopOffset.toStringAsFixed(1)},
   thirdSlant: ${thirdSlant.toStringAsFixed(3)},
   thirdDim: ${thirdDim.toStringAsFixed(2)},
-  thirdOpacity: ${thirdOpacity.toStringAsFixed(2)},
   thirdRadius: ${thirdRadius.toStringAsFixed(1)},
 )''';
 }
@@ -307,17 +299,17 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
     super.initState();
     _cards = List.from(_initialCards);
     _animController =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 340),
-        )..addListener(() {
-          if (_slideAnimation != null) {
-            setState(() {
-              _dragOffset = _slideAnimation!.value;
-              _swipeProgress = (_dragOffset.dx / 160).clamp(-1.0, 1.0);
-            });
-          }
+    AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    )..addListener(() {
+      if (_slideAnimation != null) {
+        setState(() {
+          _dragOffset = _slideAnimation!.value;
+          _swipeProgress = (_dragOffset.dx / 160).clamp(-1.0, 1.0);
         });
+      }
+    });
   }
 
   @override
@@ -371,7 +363,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
     _slideAnimation =
         Tween<Offset>(
           begin: _dragOffset,
-          end: Offset(targetX, _dragOffset.dy + 40),
+          end: Offset(targetX, _dragOffset.dy + 32),
         ).animate(
           CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
         );
@@ -379,11 +371,13 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
     _animController.reset();
     await _animController.forward();
 
+    if (!mounted) return;
     setState(() {
       final popped = _cards.removeAt(0);
       _cards.add(popped);
       _dragOffset = Offset.zero;
       _swipeProgress = 0.0;
+      _slideAnimation = null;
       _isAnimatingOut = false;
     });
   }
@@ -391,8 +385,8 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
   void _openDetail(AnalyticsCardData card) {
     Navigator.of(context).push(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 440),
-        reverseTransitionDuration: const Duration(milliseconds: 360),
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 340),
         pageBuilder: (_, animation, __) {
           final curved = CurvedAnimation(
             parent: animation,
@@ -444,7 +438,6 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                   ),
                   child: Column(
                     children: [
-                      // Sheet handle & header
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 10, 12, 8),
                         child: Column(
@@ -525,7 +518,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                                 min: 0.65,
                                 max: 1.0,
                                 display:
-                                    '${(_cfg.frontWidthFactor * 100).round()}%',
+                                '${(_cfg.frontWidthFactor * 100).round()}%',
                                 onChanged: (v) =>
                                     update(() => _cfg.frontWidthFactor = v),
                               ),
@@ -535,7 +528,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                                 min: 0.55,
                                 max: 1.0,
                                 display:
-                                    '${(_cfg.frontHeightFactor * 100).round()}%',
+                                '${(_cfg.frontHeightFactor * 100).round()}%',
                                 onChanged: (v) =>
                                     update(() => _cfg.frontHeightFactor = v),
                               ),
@@ -546,7 +539,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -40,
                               max: 40,
                               display:
-                                  '${_cfg.frontVerticalOffset.toStringAsFixed(0)} px',
+                              '${_cfg.frontVerticalOffset.toStringAsFixed(0)} px',
                               onChanged: (v) =>
                                   update(() => _cfg.frontVerticalOffset = v),
                             ),
@@ -595,7 +588,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: 0.65,
                               max: 1.0,
                               display:
-                                  '${(_cfg.secondWidthFactor * 100).round()}%',
+                              '${(_cfg.secondWidthFactor * 100).round()}%',
                               onChanged: (v) =>
                                   update(() => _cfg.secondWidthFactor = v),
                             ),
@@ -605,7 +598,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -50,
                               max: 20,
                               display:
-                                  '${_cfg.secondTopOffset.toStringAsFixed(0)} px',
+                              '${_cfg.secondTopOffset.toStringAsFixed(0)} px',
                               onChanged: (v) =>
                                   update(() => _cfg.secondTopOffset = v),
                             ),
@@ -615,7 +608,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -0.14,
                               max: 0.14,
                               display:
-                                  '${(_cfg.secondSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                              '${(_cfg.secondSlant * 180 / math.pi).toStringAsFixed(1)}°',
                               onChanged: (v) =>
                                   update(() => _cfg.secondSlant = v),
                             ),
@@ -627,15 +620,6 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               display: '${(_cfg.secondDim * 100).round()}%',
                               onChanged: (v) =>
                                   update(() => _cfg.secondDim = v),
-                            ),
-                            _TuningSlider(
-                              label: 'Opacity',
-                              value: _cfg.secondOpacity,
-                              min: 0.2,
-                              max: 1.0,
-                              display: '${(_cfg.secondOpacity * 100).round()}%',
-                              onChanged: (v) =>
-                                  update(() => _cfg.secondOpacity = v),
                             ),
                             _TuningSlider(
                               label: 'Corner Radius',
@@ -654,7 +638,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: 0.55,
                               max: 0.98,
                               display:
-                                  '${(_cfg.thirdWidthFactor * 100).round()}%',
+                              '${(_cfg.thirdWidthFactor * 100).round()}%',
                               onChanged: (v) =>
                                   update(() => _cfg.thirdWidthFactor = v),
                             ),
@@ -664,7 +648,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -70,
                               max: 10,
                               display:
-                                  '${_cfg.thirdTopOffset.toStringAsFixed(0)} px',
+                              '${_cfg.thirdTopOffset.toStringAsFixed(0)} px',
                               onChanged: (v) =>
                                   update(() => _cfg.thirdTopOffset = v),
                             ),
@@ -674,7 +658,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -0.18,
                               max: 0.18,
                               display:
-                                  '${(_cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                              '${(_cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
                               onChanged: (v) =>
                                   update(() => _cfg.thirdSlant = v),
                             ),
@@ -685,15 +669,6 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               max: 0.9,
                               display: '${(_cfg.thirdDim * 100).round()}%',
                               onChanged: (v) => update(() => _cfg.thirdDim = v),
-                            ),
-                            _TuningSlider(
-                              label: 'Opacity',
-                              value: _cfg.thirdOpacity,
-                              min: 0.1,
-                              max: 1.0,
-                              display: '${(_cfg.thirdOpacity * 100).round()}%',
-                              onChanged: (v) =>
-                                  update(() => _cfg.thirdOpacity = v),
                             ),
                             _TuningSlider(
                               label: 'Corner Radius',
@@ -725,146 +700,107 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
 
     return Scaffold(
       backgroundColor: Colors.black,
-      // appBar: AppBar(
-      //   backgroundColor: Colors.black,
-      //   elevation: 0,
-      //   scrolledUnderElevation: 0,
-      //   centerTitle: false,
-      //   titleSpacing: 24,
-      //   toolbarHeight: 60,
-      //   title: const Text(
-      //     'Analytics',
-      //     style: TextStyle(
-      //       fontSize: 28,
-      //       fontWeight: FontWeight.w700,
-      //       color: Colors.white,
-      //       letterSpacing: -0.6,
-      //     ),
-      //   ),
-      //   actions: [
-      //     IconButton(
-      //       tooltip: 'Customize deck',
-      //       onPressed: _openCustomizerSheet,
-      //       icon: const Icon(
-      //         Icons.tune_rounded,
-      //         color: Colors.white,
-      //         size: 22,
-      //       ),
-      //     ),
-      //     Padding(
-      //       padding: const EdgeInsets.only(right: 16),
-      //       child: IconButton(
-      //         onPressed: () {},
-      //         icon: const Icon(
-      //           Icons.keyboard_arrow_down_rounded,
-      //           color: Colors.white,
-      //           size: 26,
-      //         ),
-      //       ),
-      //     ),
-      //   ],
-      // ),
-      body: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 20, 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Analytics',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        letterSpacing: -0.6,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Clean header without AppBar so swipes never clip under an AppBar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 6, 20, 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Analytics',
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Customize deck',
+                        onPressed: _openCustomizerSheet,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 40,
+                        ),
+                        icon: const Icon(
+                          Icons.tune_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
                       ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'Customize deck',
-                          onPressed: _openCustomizerSheet,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
-                          ),
-                          icon: const Icon(
-                            Icons.tune_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        onPressed: () {},
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 40,
                         ),
-                        const SizedBox(width: 4),
-                        IconButton(
-                          onPressed: () {},
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 40,
-                            minHeight: 40,
-                          ),
-                          icon: const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: Colors.white,
-                            size: 26,
-                          ),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Colors.white,
+                          size: 26,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
+            ),
 
-              SizedBox(height: _cfg.topGap),
+            SizedBox(height: _cfg.topGap),
 
-              // Card Stack Deck
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final deckW = math.max(
-                      180.0,
-                      constraints.maxWidth - (_cfg.horizontalPadding * 2),
-                    );
-                    final bottomPad = math.min(
-                      18.0,
-                      constraints.maxHeight * 0.032,
-                    );
-                    final availCardH = math.max(
-                      180.0,
-                      constraints.maxHeight - bottomPad,
-                    );
+            // Card Stack Deck
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final deckW = math.max(
+                    180.0,
+                    constraints.maxWidth - (_cfg.horizontalPadding * 2),
+                  );
+                  final bottomPad = math.min(
+                    18.0,
+                    constraints.maxHeight * 0.032,
+                  );
+                  final availCardH = math.max(
+                    180.0,
+                    constraints.maxHeight - bottomPad,
+                  );
 
-                    final frontW = _cfg.frontFillRemaining
-                        ? deckW
-                        : deckW * _cfg.frontWidthFactor;
-                    final frontH = _cfg.frontFillRemaining
-                        ? availCardH
-                        : availCardH * _cfg.frontHeightFactor;
-                    final frontTop =
-                        ((availCardH - frontH) / 2) + _cfg.frontVerticalOffset;
+                  final frontW = _cfg.frontFillRemaining
+                      ? deckW
+                      : deckW * _cfg.frontWidthFactor;
+                  final frontH = _cfg.frontFillRemaining
+                      ? availCardH
+                      : availCardH * _cfg.frontHeightFactor;
+                  final frontTop =
+                      ((availCardH - frontH) / 2) + _cfg.frontVerticalOffset;
 
-                    return Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: _cfg.horizontalPadding,
-                      ),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.topCenter,
-                        children: List.generate(visibleCount, (i) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: _cfg.horizontalPadding,
+                    ),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.topCenter,
+                      children: List.generate(
+                        visibleCount,
+                            (i) {
                           final idx = visibleCount - 1 - i;
                           final card = _cards[idx];
 
                           if (idx == 0) {
-                            final angle = (_dragOffset.dx / 900).clamp(
-                              -0.22,
-                              0.22,
-                            );
+                            final angle =
+                            (_dragOffset.dx / 900).clamp(-0.22, 0.22);
                             return Positioned(
+                              key: ValueKey('deck_${card.id}'),
                               top: frontTop,
                               width: frontW,
                               height: frontH,
@@ -912,20 +848,18 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
 
                           final isSecond = idx == 1;
 
-                          final startWidth =
-                              deckW *
+                          // Smoothly interpolate width, top, slant, dim, AND border radius
+                          final startWidth = deckW *
                               (isSecond
                                   ? _cfg.secondWidthFactor
                                   : _cfg.thirdWidthFactor);
                           final endWidth = isSecond
                               ? frontW
                               : deckW * _cfg.secondWidthFactor;
-                          final cardWidth =
-                              startWidth +
+                          final cardWidth = startWidth +
                               ((endWidth - startWidth) * absProgress);
 
-                          final startTop =
-                              frontTop +
+                          final startTop = frontTop +
                               (isSecond
                                   ? _cfg.secondTopOffset
                                   : _cfg.thirdTopOffset);
@@ -935,124 +869,111 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                           final topOffset =
                               startTop + ((endTop - startTop) * absProgress);
 
-                          final startSlant = isSecond
-                              ? _cfg.secondSlant
-                              : _cfg.thirdSlant;
+                          final startSlant =
+                          isSecond ? _cfg.secondSlant : _cfg.thirdSlant;
                           final endSlant = isSecond ? 0.0 : _cfg.secondSlant;
                           final slant =
-                              startSlant +
-                              ((endSlant - startSlant) * absProgress);
+                              startSlant + ((endSlant - startSlant) * absProgress);
 
-                          final startDim = isSecond
-                              ? _cfg.secondDim
-                              : _cfg.thirdDim;
+                          final startDim =
+                          isSecond ? _cfg.secondDim : _cfg.thirdDim;
                           final endDim = isSecond ? 0.0 : _cfg.secondDim;
                           final dimAlpha =
-                              (startDim + ((endDim - startDim) * absProgress))
-                                  .clamp(0.0, 0.9);
+                          (startDim + ((endDim - startDim) * absProgress))
+                              .clamp(0.0, 0.9);
 
-                          final startOpacity = isSecond
-                              ? _cfg.secondOpacity
-                              : _cfg.thirdOpacity;
-                          final endOpacity = isSecond
-                              ? 1.0
-                              : _cfg.secondOpacity;
-                          final cardOpacity =
-                              (startOpacity +
-                                      ((endOpacity - startOpacity) *
-                                          absProgress))
-                                  .clamp(0.0, 1.0);
+                          final startRadius =
+                          isSecond ? _cfg.secondRadius : _cfg.thirdRadius;
+                          final endRadius =
+                          isSecond ? _cfg.frontRadius : _cfg.secondRadius;
+                          final radius = startRadius +
+                              ((endRadius - startRadius) * absProgress);
 
-                          final radius = isSecond
-                              ? _cfg.secondRadius
-                              : _cfg.thirdRadius;
-
+                          // Pure dimming overlay on solid black base (no Opacity widget)
                           return Positioned(
+                            key: ValueKey('deck_${card.id}'),
                             top: topOffset,
                             width: cardWidth,
                             height: frontH,
-                            child: Opacity(
-                              opacity: cardOpacity,
-                              child: Transform.rotate(
-                                angle: slant,
-                                alignment: Alignment.topCenter,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(radius),
-                                  child: ColoredBox(
-                                    color: Colors.black,
-                                    child: Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        AiOsAnalyticsCard(
-                                          data: card,
-                                          borderRadius: radius,
-                                        ),
+                            child: Transform.rotate(
+                              angle: slant,
+                              alignment: Alignment.topCenter,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(radius),
+                                child: ColoredBox(
+                                  color: Colors.black,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      AiOsAnalyticsCard(
+                                        data: card,
+                                        borderRadius: radius,
+                                      ),
+                                      if (dimAlpha > 0.001)
                                         IgnorePointer(
                                           child: ColoredBox(
-                                            color: Colors.black.withValues(
-                                              alpha: dimAlpha,
-                                            ),
+                                            color: Colors.black
+                                                .withValues(alpha: dimAlpha),
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
                           );
-                        }),
+                        },
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
+            ),
 
-              // Bottom Action Bar (X Button, Curved Tick Dial, + Button)
-              SizedBox(
-                height: _cfg.bottomBarHeight,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      _CircleActionButton(
-                        icon: Icons.close_rounded,
-                        backgroundColor: const Color(0xFF1C1C1E),
-                        iconColor: Colors.white,
-                        borderColor: Colors.white.withValues(alpha: 0.14),
-                        scale: _swipeProgress < 0
-                            ? 1.0 + (-_swipeProgress * 0.16)
-                            : 1.0,
-                        onTap: () => _triggerSwipe(isLike: false),
-                      ),
-                      Expanded(
-                        child: SizedBox(
-                          height: 56,
-                          child: CustomPaint(
-                            painter: _CurvedTickDialPainter(
-                              progress: _swipeProgress,
-                            ),
+            // Bottom Action Bar (X Button, Curved Tick Dial, + Button)
+            SizedBox(
+              height: _cfg.bottomBarHeight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _CircleActionButton(
+                      icon: Icons.close_rounded,
+                      backgroundColor: const Color(0xFF1C1C1E),
+                      iconColor: Colors.white,
+                      borderColor: Colors.white.withValues(alpha: 0.14),
+                      scale: _swipeProgress < 0
+                          ? 1.0 + (-_swipeProgress * 0.16)
+                          : 1.0,
+                      onTap: () => _triggerSwipe(isLike: false),
+                    ),
+                    Expanded(
+                      child: SizedBox(
+                        height: 56,
+                        child: CustomPaint(
+                          painter: _CurvedTickDialPainter(
+                            progress: _swipeProgress,
                           ),
                         ),
                       ),
-                      _CircleActionButton(
-                        icon: Icons.add_rounded,
-                        backgroundColor: Colors.white,
-                        iconColor: Colors.black,
-                        borderColor: Colors.white,
-                        scale: _swipeProgress > 0
-                            ? 1.0 + (_swipeProgress * 0.16)
-                            : 1.0,
-                        onTap: () => _triggerSwipe(isLike: true),
-                      ),
-                    ],
-                  ),
+                    ),
+                    _CircleActionButton(
+                      icon: Icons.add_rounded,
+                      backgroundColor: Colors.white,
+                      iconColor: Colors.black,
+                      borderColor: Colors.white,
+                      scale: _swipeProgress > 0
+                          ? 1.0 + (_swipeProgress * 0.16)
+                          : 1.0,
+                      onTap: () => _triggerSwipe(isLike: true),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1209,7 +1130,9 @@ class _CircleActionButton extends StatelessWidget {
       scale: scale,
       child: Material(
         color: backgroundColor,
-        shape: CircleBorder(side: BorderSide(color: borderColor, width: 1.0)),
+        shape: CircleBorder(
+          side: BorderSide(color: borderColor, width: 1.0),
+        ),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
@@ -1377,9 +1300,8 @@ class _WindCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availH = constraints.maxHeight.isFinite
-            ? constraints.maxHeight
-            : 320.0;
+        final availH =
+        constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
         final compassSize = (availH * 0.56).clamp(96.0, 200.0);
         final dotHeight = (availH * 0.15).clamp(32.0, 52.0);
         final gap = (availH * 0.06).clamp(6.0, 24.0);
@@ -1445,9 +1367,8 @@ class _WeatherCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availH = constraints.maxHeight.isFinite
-            ? constraints.maxHeight
-            : 320.0;
+        final availH =
+        constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
         final dotHeight = (availH * 0.18).clamp(36.0, 64.0);
         final arcHeight = (availH * 0.24).clamp(48.0, 90.0);
         final midGap = (availH * 0.04).clamp(6.0, 18.0);
@@ -1501,7 +1422,9 @@ class _WeatherCardBody extends StatelessWidget {
               SizedBox(
                 width: 220,
                 height: arcHeight,
-                child: CustomPaint(painter: _SunArcPainter()),
+                child: CustomPaint(
+                  painter: _SunArcPainter(),
+                ),
               ),
             ],
           ),
@@ -1520,7 +1443,9 @@ class _WindFooter extends StatelessWidget {
         SizedBox(
           height: 44,
           width: double.infinity,
-          child: CustomPaint(painter: _DottedWavePainter()),
+          child: CustomPaint(
+            painter: _DottedWavePainter(),
+          ),
         ),
         const SizedBox(height: 6),
         Row(
@@ -1746,27 +1671,27 @@ class AnalyticsDetailScreen extends StatelessWidget {
                         children: card.interests
                             .map(
                               (tag) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.12),
-                                  ),
-                                ),
-                                child: Text(
-                                  tag,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.12),
                               ),
-                            )
+                            ),
+                            child: Text(
+                              tag,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        )
                             .toList(),
                       ),
                     ],
@@ -1886,7 +1811,11 @@ class _CurvedTickDialPainter extends CustomPainter {
       center.dy + dotRadius * math.sin(dotAngle),
     );
 
-    canvas.drawCircle(dotPos, 3.4, Paint()..color = const Color(0xFFFACC15));
+    canvas.drawCircle(
+      dotPos,
+      3.4,
+      Paint()..color = const Color(0xFFFACC15),
+    );
   }
 
   @override
@@ -1966,10 +1895,7 @@ class _SunArcPainter extends CustomPainter {
         ..strokeWidth = 1.0,
     );
 
-    final sunPos = Offset(
-      size.width * 0.56,
-      math.min(22.0, size.height * 0.28),
-    );
+    final sunPos = Offset(size.width * 0.56, math.min(22.0, size.height * 0.28));
     canvas.drawCircle(sunPos, 6.5, Paint()..color = Colors.white);
     canvas.drawCircle(
       sunPos,
@@ -1989,8 +1915,7 @@ class _DottedWavePainter extends CustomPainter {
     for (int i = 0; i < dotCount; i++) {
       final t = i / (dotCount - 1);
       final x = t * size.width;
-      final y =
-          size.height * 0.6 +
+      final y = size.height * 0.6 +
           math.sin(t * math.pi * 1.4) * (size.height * 0.28);
       final alpha = i == 22 ? 1.0 : 0.45;
       canvas.drawCircle(
