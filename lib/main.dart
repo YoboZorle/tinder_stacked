@@ -182,6 +182,107 @@ const List<AnalyticsCardData> _initialCards = [
   ),
 ];
 
+/// Full live configuration model for customizing the entire card stack
+class DeckStyleConfig {
+  // Index 0 (Front Card)
+  bool frontFillRemaining;
+  double frontWidthFactor;
+  double frontHeightFactor;
+  double frontVerticalOffset;
+  double frontRadius;
+
+  // Global deck spacing
+  double horizontalPadding;
+  double topGap;
+  double bottomBarHeight;
+
+  // Index 1 (Second Card behind)
+  double secondWidthFactor;
+  double secondTopOffset; // negative raises it above front card
+  double secondSlant; // radians
+  double secondDim;
+  double secondOpacity;
+  double secondRadius;
+
+  // Index 2 (Third / Last Card behind)
+  double thirdWidthFactor;
+  double thirdTopOffset; // negative raises it above front card
+  double thirdSlant; // radians
+  double thirdDim;
+  double thirdOpacity;
+  double thirdRadius;
+
+  DeckStyleConfig({
+    this.frontFillRemaining = true,
+    this.frontWidthFactor = 1.0,
+    this.frontHeightFactor = 1.0,
+    this.frontVerticalOffset = 0.0,
+    this.frontRadius = 36.0,
+    this.horizontalPadding = 16.0,
+    this.topGap = 18.0,
+    this.bottomBarHeight = 75.0,
+    this.secondWidthFactor = 0.78,
+    this.secondTopOffset = -15.0,
+    this.secondSlant = 0.048,
+    this.secondDim = 0.20,
+    this.secondOpacity = 0.92,
+    this.secondRadius = 28.0,
+    this.thirdWidthFactor = 0.6,
+    this.thirdTopOffset = -30.0,
+    this.thirdSlant = 0.026,
+    this.thirdDim = 0.54,
+    this.thirdOpacity = 0.62,
+    this.thirdRadius = 30.0,
+  });
+
+  void reset() {
+    frontFillRemaining = true;
+    frontWidthFactor = 1.0;
+    frontHeightFactor = 1.0;
+    frontVerticalOffset = 0.0;
+    frontRadius = 36.0;
+    horizontalPadding = 16.0;
+    topGap = 18.0;
+    bottomBarHeight = 90.0;
+    secondWidthFactor = 0.94;
+    secondTopOffset = -11.0;
+    secondSlant = -0.018;
+    secondDim = 0.20;
+    secondOpacity = 0.92;
+    secondRadius = 34.0;
+    thirdWidthFactor = 0.86;
+    thirdTopOffset = -20.0;
+    thirdSlant = 0.026;
+    thirdDim = 0.54;
+    thirdOpacity = 0.62;
+    thirdRadius = 30.0;
+  }
+
+  String toDartSnippet() => '''
+DeckStyleConfig(
+  frontFillRemaining: $frontFillRemaining,
+  frontWidthFactor: ${frontWidthFactor.toStringAsFixed(2)},
+  frontHeightFactor: ${frontHeightFactor.toStringAsFixed(2)},
+  frontVerticalOffset: ${frontVerticalOffset.toStringAsFixed(1)},
+  frontRadius: ${frontRadius.toStringAsFixed(1)},
+  horizontalPadding: ${horizontalPadding.toStringAsFixed(1)},
+  topGap: ${topGap.toStringAsFixed(1)},
+  bottomBarHeight: ${bottomBarHeight.toStringAsFixed(1)},
+  secondWidthFactor: ${secondWidthFactor.toStringAsFixed(2)},
+  secondTopOffset: ${secondTopOffset.toStringAsFixed(1)},
+  secondSlant: ${secondSlant.toStringAsFixed(3)},
+  secondDim: ${secondDim.toStringAsFixed(2)},
+  secondOpacity: ${secondOpacity.toStringAsFixed(2)},
+  secondRadius: ${secondRadius.toStringAsFixed(1)},
+  thirdWidthFactor: ${thirdWidthFactor.toStringAsFixed(2)},
+  thirdTopOffset: ${thirdTopOffset.toStringAsFixed(1)},
+  thirdSlant: ${thirdSlant.toStringAsFixed(3)},
+  thirdDim: ${thirdDim.toStringAsFixed(2)},
+  thirdOpacity: ${thirdOpacity.toStringAsFixed(2)},
+  thirdRadius: ${thirdRadius.toStringAsFixed(1)},
+)''';
+}
+
 class AnalyticsDeckScreen extends StatefulWidget {
   const AnalyticsDeckScreen({super.key});
 
@@ -192,6 +293,8 @@ class AnalyticsDeckScreen extends StatefulWidget {
 class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
     with SingleTickerProviderStateMixin {
   late List<AnalyticsCardData> _cards;
+  final DeckStyleConfig _cfg = DeckStyleConfig();
+
   Offset _dragOffset = Offset.zero;
   late AnimationController _animController;
   Animation<Offset>? _slideAnimation;
@@ -296,10 +399,319 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
           );
           return FadeTransition(
             opacity: curved,
-            child: AnalyticsDetailScreen(card: card),
+            child: AnalyticsDetailScreen(
+              card: card,
+              cardRadius: _cfg.frontRadius,
+            ),
           );
         },
       ),
+    );
+  }
+
+  void _openCustomizerSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.12),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            void update(VoidCallback fn) {
+              setState(fn);
+              setModalState(() {});
+            }
+
+            return DraggableScrollableSheet(
+              initialChildSize: 0.44,
+              minChildSize: 0.22,
+              maxChildSize: 0.85,
+              expand: false,
+              builder: (_, scrollController) {
+                return Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF141416).withValues(alpha: 0.96),
+                    borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(28)),
+                    border: Border(
+                      top: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.16),
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      // Sheet handle & header
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 10, 12, 8),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.28),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                const Text(
+                                  'Deck Controls',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const Spacer(),
+                                TextButton(
+                                  onPressed: () {
+                                    Clipboard.setData(
+                                      ClipboardData(text: _cfg.toDartSnippet()),
+                                    );
+                                    ScaffoldMessenger.of(this.context)
+                                        .showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Copied DeckStyleConfig'),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text('Copy'),
+                                ),
+                                TextButton(
+                                  onPressed: () => update(_cfg.reset),
+                                  child: const Text('Reset'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 1, color: Colors.white12),
+                      Expanded(
+                        child: ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+                          children: [
+                            const _SectionLabel('Front Card (Index 0)'),
+                            SwitchListTile.adaptive(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text(
+                                'Fill remaining space',
+                                style: TextStyle(fontSize: 14),
+                              ),
+                              subtitle: Text(
+                                'Auto-fits height & width like the reference',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.55),
+                                ),
+                              ),
+                              value: _cfg.frontFillRemaining,
+                              onChanged: (v) =>
+                                  update(() => _cfg.frontFillRemaining = v),
+                            ),
+                            if (!_cfg.frontFillRemaining) ...[
+                              _TuningSlider(
+                                label: 'Width %',
+                                value: _cfg.frontWidthFactor,
+                                min: 0.65,
+                                max: 1.0,
+                                display:
+                                '${(_cfg.frontWidthFactor * 100).round()}%',
+                                onChanged: (v) =>
+                                    update(() => _cfg.frontWidthFactor = v),
+                              ),
+                              _TuningSlider(
+                                label: 'Height %',
+                                value: _cfg.frontHeightFactor,
+                                min: 0.55,
+                                max: 1.0,
+                                display:
+                                '${(_cfg.frontHeightFactor * 100).round()}%',
+                                onChanged: (v) =>
+                                    update(() => _cfg.frontHeightFactor = v),
+                              ),
+                            ],
+                            _TuningSlider(
+                              label: 'Raise / Lower',
+                              value: _cfg.frontVerticalOffset,
+                              min: -40,
+                              max: 40,
+                              display:
+                              '${_cfg.frontVerticalOffset.toStringAsFixed(0)} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.frontVerticalOffset = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Corner Radius',
+                              value: _cfg.frontRadius,
+                              min: 12,
+                              max: 52,
+                              display: '${_cfg.frontRadius.round()} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.frontRadius = v),
+                            ),
+                            const SizedBox(height: 12),
+                            const _SectionLabel('Deck Spacing'),
+                            _TuningSlider(
+                              label: 'Side Padding',
+                              value: _cfg.horizontalPadding,
+                              min: 4,
+                              max: 40,
+                              display: '${_cfg.horizontalPadding.round()} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.horizontalPadding = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Top Gap',
+                              value: _cfg.topGap,
+                              min: 0,
+                              max: 60,
+                              display: '${_cfg.topGap.round()} px',
+                              onChanged: (v) => update(() => _cfg.topGap = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Bottom Bar Height',
+                              value: _cfg.bottomBarHeight,
+                              min: 68,
+                              max: 130,
+                              display: '${_cfg.bottomBarHeight.round()} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.bottomBarHeight = v),
+                            ),
+                            const SizedBox(height: 12),
+                            const _SectionLabel('2nd Card Behind (Index 1)'),
+                            _TuningSlider(
+                              label: 'Width %',
+                              value: _cfg.secondWidthFactor,
+                              min: 0.65,
+                              max: 1.0,
+                              display:
+                              '${(_cfg.secondWidthFactor * 100).round()}%',
+                              onChanged: (v) =>
+                                  update(() => _cfg.secondWidthFactor = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Raise / Lower',
+                              value: _cfg.secondTopOffset,
+                              min: -50,
+                              max: 20,
+                              display:
+                              '${_cfg.secondTopOffset.toStringAsFixed(0)} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.secondTopOffset = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Slant',
+                              value: _cfg.secondSlant,
+                              min: -0.14,
+                              max: 0.14,
+                              display:
+                              '${(_cfg.secondSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                              onChanged: (v) =>
+                                  update(() => _cfg.secondSlant = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Dim Overlay',
+                              value: _cfg.secondDim,
+                              min: 0.0,
+                              max: 0.85,
+                              display: '${(_cfg.secondDim * 100).round()}%',
+                              onChanged: (v) =>
+                                  update(() => _cfg.secondDim = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Opacity',
+                              value: _cfg.secondOpacity,
+                              min: 0.2,
+                              max: 1.0,
+                              display: '${(_cfg.secondOpacity * 100).round()}%',
+                              onChanged: (v) =>
+                                  update(() => _cfg.secondOpacity = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Corner Radius',
+                              value: _cfg.secondRadius,
+                              min: 12,
+                              max: 52,
+                              display: '${_cfg.secondRadius.round()} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.secondRadius = v),
+                            ),
+                            const SizedBox(height: 12),
+                            const _SectionLabel('3rd Card Behind (Index 2)'),
+                            _TuningSlider(
+                              label: 'Width %',
+                              value: _cfg.thirdWidthFactor,
+                              min: 0.55,
+                              max: 0.98,
+                              display:
+                              '${(_cfg.thirdWidthFactor * 100).round()}%',
+                              onChanged: (v) =>
+                                  update(() => _cfg.thirdWidthFactor = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Raise / Lower',
+                              value: _cfg.thirdTopOffset,
+                              min: -70,
+                              max: 10,
+                              display:
+                              '${_cfg.thirdTopOffset.toStringAsFixed(0)} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.thirdTopOffset = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Slant',
+                              value: _cfg.thirdSlant,
+                              min: -0.18,
+                              max: 0.18,
+                              display:
+                              '${(_cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                              onChanged: (v) =>
+                                  update(() => _cfg.thirdSlant = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Dim Overlay',
+                              value: _cfg.thirdDim,
+                              min: 0.0,
+                              max: 0.9,
+                              display: '${(_cfg.thirdDim * 100).round()}%',
+                              onChanged: (v) => update(() => _cfg.thirdDim = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Opacity',
+                              value: _cfg.thirdOpacity,
+                              min: 0.1,
+                              max: 1.0,
+                              display: '${(_cfg.thirdOpacity * 100).round()}%',
+                              onChanged: (v) =>
+                                  update(() => _cfg.thirdOpacity = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Corner Radius',
+                              value: _cfg.thirdRadius,
+                              min: 12,
+                              max: 52,
+                              display: '${_cfg.thirdRadius.round()} px',
+                              onChanged: (v) =>
+                                  update(() => _cfg.thirdRadius = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 
@@ -307,9 +719,6 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
   Widget build(BuildContext context) {
     final absProgress = _swipeProgress.abs().clamp(0.0, 1.0);
     final visibleCount = math.min(3, _cards.length);
-    final screenH = MediaQuery.of(context).size.height;
-    final topGap = (screenH * 0.022).clamp(10.0, 24.0);
-    final bottomBarHeight = (screenH * 0.11).clamp(74.0, 98.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -330,8 +739,17 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Customize deck',
+            onPressed: _openCustomizerSheet,
+            icon: const Icon(
+              Icons.tune_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.only(right: 20),
+            padding: const EdgeInsets.only(right: 16),
             child: IconButton(
               onPressed: () {},
               icon: const Icon(
@@ -347,17 +765,33 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
         top: false,
         child: Column(
           children: [
-            SizedBox(height: topGap),
+            SizedBox(height: _cfg.topGap),
 
             // Card Stack Deck
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final maxWidth = math.max(200.0, constraints.maxWidth - 32);
-                  final bottomPad = math.min(20.0, constraints.maxHeight * 0.035);
+                  final deckW = math.max(
+                    180.0,
+                    constraints.maxWidth - (_cfg.horizontalPadding * 2),
+                  );
+                  final bottomPad =
+                  math.min(18.0, constraints.maxHeight * 0.032);
+                  final availCardH =
+                  math.max(180.0, constraints.maxHeight - bottomPad);
+
+                  final frontW = _cfg.frontFillRemaining
+                      ? deckW
+                      : deckW * _cfg.frontWidthFactor;
+                  final frontH = _cfg.frontFillRemaining
+                      ? availCardH
+                      : availCardH * _cfg.frontHeightFactor;
+                  final frontTop =
+                      ((availCardH - frontH) / 2) + _cfg.frontVerticalOffset;
 
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding:
+                    EdgeInsets.symmetric(horizontal: _cfg.horizontalPadding),
                     child: Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.topCenter,
@@ -368,9 +802,12 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                           final card = _cards[idx];
 
                           if (idx == 0) {
-                            final angle = (_dragOffset.dx / 900).clamp(-0.22, 0.22);
-                            return Positioned.fill(
-                              bottom: bottomPad,
+                            final angle =
+                            (_dragOffset.dx / 900).clamp(-0.22, 0.22);
+                            return Positioned(
+                              top: frontTop,
+                              width: frontW,
+                              height: frontH,
                               child: GestureDetector(
                                 onPanUpdate: _onPanUpdate,
                                 onPanEnd: _onPanEnd,
@@ -385,7 +822,10 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                                           tag: card.id,
                                           child: Material(
                                             color: Colors.transparent,
-                                            child: AiOsAnalyticsCard(data: card),
+                                            child: AiOsAnalyticsCard(
+                                              data: card,
+                                              borderRadius: _cfg.frontRadius,
+                                            ),
                                           ),
                                         ),
                                         if (_swipeProgress > 0.12)
@@ -410,45 +850,57 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                             );
                           }
 
-                          // Exact reference measurements for stacked peeking cards:
-                          // - 2nd card: peeks ~11px above front card, slight counter slant (-0.018 rad), 94% width
-                          // - 3rd card: peeks ~20px above front card, slightly more slant (+0.026 rad), 86% width, fainter
                           final isSecond = idx == 1;
 
-                          final startWidthFactor = isSecond ? 0.94 : 0.86;
-                          final endWidthFactor = isSecond ? 1.0 : 0.94;
-                          final widthFactor = startWidthFactor +
-                              ((endWidthFactor - startWidthFactor) * absProgress);
-                          final cardWidth = maxWidth * widthFactor;
+                          final startWidth = deckW *
+                              (isSecond
+                                  ? _cfg.secondWidthFactor
+                                  : _cfg.thirdWidthFactor);
+                          final endWidth = isSecond
+                              ? frontW
+                              : deckW * _cfg.secondWidthFactor;
+                          final cardWidth = startWidth +
+                              ((endWidth - startWidth) * absProgress);
 
-                          final startTop = isSecond ? -11.0 : -20.0;
-                          final endTop = isSecond ? 0.0 : -11.0;
+                          final startTop = frontTop +
+                              (isSecond
+                                  ? _cfg.secondTopOffset
+                                  : _cfg.thirdTopOffset);
+                          final endTop = isSecond
+                              ? frontTop
+                              : frontTop + _cfg.secondTopOffset;
                           final topOffset =
                               startTop + ((endTop - startTop) * absProgress);
 
-                          final startSlant = isSecond ? -0.018 : 0.026;
-                          final endSlant = isSecond ? 0.0 : -0.018;
+                          final startSlant =
+                          isSecond ? _cfg.secondSlant : _cfg.thirdSlant;
+                          final endSlant = isSecond ? 0.0 : _cfg.secondSlant;
                           final slant =
                               startSlant + ((endSlant - startSlant) * absProgress);
 
-                          final startDim = isSecond ? 0.20 : 0.54;
-                          final endDim = isSecond ? 0.0 : 0.20;
+                          final startDim =
+                          isSecond ? _cfg.secondDim : _cfg.thirdDim;
+                          final endDim = isSecond ? 0.0 : _cfg.secondDim;
                           final dimAlpha =
                           (startDim + ((endDim - startDim) * absProgress))
-                              .clamp(0.0, 0.85);
+                              .clamp(0.0, 0.9);
 
-                          final startOpacity = isSecond ? 0.92 : 0.62;
-                          final endOpacity = isSecond ? 1.0 : 0.92;
+                          final startOpacity =
+                          isSecond ? _cfg.secondOpacity : _cfg.thirdOpacity;
+                          final endOpacity =
+                          isSecond ? 1.0 : _cfg.secondOpacity;
                           final cardOpacity = (startOpacity +
                               ((endOpacity - startOpacity) * absProgress))
                               .clamp(0.0, 1.0);
 
-                          final radius = isSecond ? 34.0 : 30.0;
+                          final radius = isSecond
+                              ? _cfg.secondRadius
+                              : _cfg.thirdRadius;
 
                           return Positioned(
                             top: topOffset,
-                            bottom: bottomPad,
                             width: cardWidth,
+                            height: frontH,
                             child: Opacity(
                               opacity: cardOpacity,
                               child: Transform.rotate(
@@ -461,7 +913,10 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        AiOsAnalyticsCard(data: card),
+                                        AiOsAnalyticsCard(
+                                          data: card,
+                                          borderRadius: radius,
+                                        ),
                                         IgnorePointer(
                                           child: ColoredBox(
                                             color: Colors.black
@@ -485,7 +940,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
 
             // Bottom Action Bar (X Button, Curved Tick Dial, + Button)
             SizedBox(
-              height: bottomBarHeight,
+              height: _cfg.bottomBarHeight,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
@@ -529,6 +984,87 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.1,
+          color: Colors.white.withValues(alpha: 0.55),
+        ),
+      ),
+    );
+  }
+}
+
+class _TuningSlider extends StatelessWidget {
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final String display;
+  final ValueChanged<double> onChanged;
+
+  const _TuningSlider({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.display,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 110,
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13, color: Colors.white),
+          ),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 2.5,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+            ),
+            child: Slider(
+              value: value.clamp(min, max),
+              min: min,
+              max: max,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 52,
+          child: Text(
+            display,
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontSize: 12,
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: Colors.white.withValues(alpha: 0.72),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -622,19 +1158,24 @@ class _CircleActionButton extends StatelessWidget {
 /// Main visual card matching the exact Ai OS Version 2.0 aesthetic & responsive sizing
 class AiOsAnalyticsCard extends StatelessWidget {
   final AnalyticsCardData data;
+  final double borderRadius;
 
-  const AiOsAnalyticsCard({super.key, required this.data});
+  const AiOsAnalyticsCard({
+    super.key,
+    required this.data,
+    this.borderRadius = 36.0,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(36),
+      borderRadius: BorderRadius.circular(borderRadius),
       child: Container(
         width: double.infinity,
         height: double.infinity,
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: BorderRadius.circular(36),
+          borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.18),
             width: 1.0,
@@ -660,8 +1201,8 @@ class AiOsAnalyticsCard extends StatelessWidget {
             ),
             LayoutBuilder(
               builder: (context, constraints) {
-                final hPad = (constraints.maxWidth * 0.062).clamp(16.0, 24.0);
-                final vPad = (constraints.maxHeight * 0.036).clamp(14.0, 24.0);
+                final hPad = (constraints.maxWidth * 0.062).clamp(14.0, 24.0);
+                final vPad = (constraints.maxHeight * 0.036).clamp(12.0, 24.0);
 
                 return Padding(
                   padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, vPad),
@@ -767,10 +1308,11 @@ class _WindCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availH = constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
-        final compassSize = (availH * 0.56).clamp(110.0, 200.0);
-        final dotHeight = (availH * 0.15).clamp(36.0, 52.0);
-        final gap = (availH * 0.06).clamp(8.0, 24.0);
+        final availH =
+        constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
+        final compassSize = (availH * 0.56).clamp(96.0, 200.0);
+        final dotHeight = (availH * 0.15).clamp(32.0, 52.0);
+        final gap = (availH * 0.06).clamp(6.0, 24.0);
 
         return Center(
           child: Column(
@@ -833,11 +1375,12 @@ class _WeatherCardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availH = constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
-        final dotHeight = (availH * 0.18).clamp(40.0, 64.0);
-        final arcHeight = (availH * 0.24).clamp(52.0, 90.0);
-        final midGap = (availH * 0.04).clamp(8.0, 18.0);
-        final arcGap = (availH * 0.09).clamp(14.0, 42.0);
+        final availH =
+        constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
+        final dotHeight = (availH * 0.18).clamp(36.0, 64.0);
+        final arcHeight = (availH * 0.24).clamp(48.0, 90.0);
+        final midGap = (availH * 0.04).clamp(6.0, 18.0);
+        final arcGap = (availH * 0.09).clamp(12.0, 42.0);
 
         return Center(
           child: Column(
@@ -885,7 +1428,7 @@ class _WeatherCardBody extends StatelessWidget {
               ),
               SizedBox(height: arcGap),
               SizedBox(
-                width: 230,
+                width: 220,
                 height: arcHeight,
                 child: CustomPaint(
                   painter: _SunArcPainter(),
@@ -999,7 +1542,13 @@ class _WeatherFooter extends StatelessWidget {
 /// Scrollable dating profile screen opened with Hero transition when tapping a card
 class AnalyticsDetailScreen extends StatelessWidget {
   final AnalyticsCardData card;
-  const AnalyticsDetailScreen({super.key, required this.card});
+  final double cardRadius;
+
+  const AnalyticsDetailScreen({
+    super.key,
+    required this.card,
+    this.cardRadius = 36.0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1013,8 +1562,11 @@ class AnalyticsDetailScreen extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.keyboard_arrow_down_rounded,
-              color: Colors.white, size: 28),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: Colors.white,
+            size: 28,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -1053,20 +1605,22 @@ class AnalyticsDetailScreen extends StatelessWidget {
                     color: Colors.transparent,
                     child: SizedBox(
                       height: heroCardHeight,
-                      child: AiOsAnalyticsCard(data: card),
+                      child: AiOsAnalyticsCard(
+                        data: card,
+                        borderRadius: cardRadius,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // Dating Identity & Vibe Header
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: const Color(0xFF111113),
                     borderRadius: BorderRadius.circular(28),
-                    border:
-                    Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1126,7 +1680,9 @@ class AnalyticsDetailScreen extends StatelessWidget {
                             .map(
                               (tag) => Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 7),
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(999),
@@ -1149,7 +1705,6 @@ class AnalyticsDetailScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 20),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4),
@@ -1163,7 +1718,6 @@ class AnalyticsDetailScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-
                 ...List.generate(card.galleryGradients.length, (index) {
                   final colors = card.galleryGradients[index];
                   final caption = card.galleryCaptions[index];
@@ -1190,7 +1744,9 @@ class AnalyticsDetailScreen extends StatelessWidget {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.55),
                               borderRadius: BorderRadius.circular(16),
