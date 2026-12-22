@@ -43,6 +43,14 @@ class AnalyticsCardData {
   final String location;
   final Color peekColorStart;
   final Color peekColorEnd;
+  // Dating profile details for the scrollable detail page
+  final String matchName;
+  final int matchAge;
+  final String matchTagline;
+  final String bio;
+  final List<String> interests;
+  final List<List<Color>> galleryGradients;
+  final List<String> galleryCaptions;
 
   const AnalyticsCardData({
     required this.id,
@@ -54,6 +62,13 @@ class AnalyticsCardData {
     required this.location,
     required this.peekColorStart,
     required this.peekColorEnd,
+    required this.matchName,
+    required this.matchAge,
+    required this.matchTagline,
+    required this.bio,
+    required this.interests,
+    required this.galleryGradients,
+    required this.galleryCaptions,
   });
 }
 
@@ -68,6 +83,22 @@ const List<AnalyticsCardData> _initialCards = [
     location: 'New York',
     peekColorStart: Color(0xFF8FB0FF),
     peekColorEnd: Color(0xFF0A3CFF),
+    matchName: 'Elena',
+    matchAge: 27,
+    matchTagline: 'Coastal breeze chaser & late-night vinyl DJ',
+    bio:
+    'Always down for spontaneous rooftop sunsets, breezy ferry rides to Brooklyn, and finding the sharpest espresso in town.',
+    interests: ['Sailing', 'Vinyl', 'Espresso', 'Film Photo'],
+    galleryGradients: [
+      [Color(0xFFB4C6FC), Color(0xFF0047FF), Color(0xFF061036)],
+      [Color(0xFF38BDF8), Color(0xFF1D4ED8), Color(0xFF090D16)],
+      [Color(0xFF818CF8), Color(0xFF312E81), Color(0xFF09090B)],
+    ],
+    galleryCaptions: [
+      '01 · Breezy harbor walk at dusk',
+      '02 · Spinning ambient sets in Williamsburg',
+      '03 · Morning wind & iced oat latte',
+    ],
   ),
   AnalyticsCardData(
     id: 'weather_01',
@@ -79,6 +110,22 @@ const List<AnalyticsCardData> _initialCards = [
     location: 'New York',
     peekColorStart: Color(0xFFFF2A3B),
     peekColorEnd: Color(0xFFD91B5C),
+    matchName: 'Sora',
+    matchAge: 26,
+    matchTagline: 'Golden-hour architect & weekend road-tripper',
+    bio:
+    'Chasing 29°C sunny days, warm evening walks, and honest conversations. Looking for someone intentional, curious, and playful.',
+    interests: ['Golden Hour', 'Architecture', 'Running', 'Street Food'],
+    galleryGradients: [
+      [Color(0xFFFF2A3B), Color(0xFF7D0A2E), Color(0xFF2A0518)],
+      [Color(0xFFFB7185), Color(0xFF9F1239), Color(0xFF1F0610)],
+      [Color(0xFFF97316), Color(0xFF831843), Color(0xFF180814)],
+    ],
+    galleryCaptions: [
+      '01 · Warm sun & rooftop shadows',
+      '02 · Sunset run along the river',
+      '03 · Late dinner & good company',
+    ],
   ),
   AnalyticsCardData(
     id: 'air_01',
@@ -90,6 +137,22 @@ const List<AnalyticsCardData> _initialCards = [
     location: 'New York',
     peekColorStart: Color(0xFF65A30D),
     peekColorEnd: Color(0xFF15803D),
+    matchName: 'Maya',
+    matchAge: 28,
+    matchTagline: 'Botanical illustrator & trail hiker',
+    bio:
+    'Fresh air mornings, quiet bookshops, and farmers markets on Sundays. Let’s trade playlists and plan a cabin weekend.',
+    interests: ['Trail Hikes', 'Botanicals', 'Indie Books', 'Matcha'],
+    galleryGradients: [
+      [Color(0xFF84CC16), Color(0xFF064E3B), Color(0xFF022C22)],
+      [Color(0xFF34D399), Color(0xFF065F46), Color(0xFF042F2E)],
+      [Color(0xFFA3E635), Color(0xFF166534), Color(0xFF052E16)],
+    ],
+    galleryCaptions: [
+      '01 · Crisp morning air in the park',
+      '02 · Sketching plants by the window',
+      '03 · Weekend greenery escape',
+    ],
   ),
   AnalyticsCardData(
     id: 'uv_01',
@@ -101,6 +164,22 @@ const List<AnalyticsCardData> _initialCards = [
     location: 'New York',
     peekColorStart: Color(0xFFF59E0B),
     peekColorEnd: Color(0xFFEA580C),
+    matchName: 'Leo',
+    matchAge: 29,
+    matchTagline: 'Ceramicist & surf-curious city dweller',
+    bio:
+    'Moderate sun, creative energy, and zero rush. Into handmade tableware, thrift finds, and cooking pasta from scratch.',
+    interests: ['Ceramics', 'Cooking', 'Thrift Hunting', 'Jazz'],
+    galleryGradients: [
+      [Color(0xFFFBBF24), Color(0xFF9A3412), Color(0xFF2B0E05)],
+      [Color(0xFFF59E0B), Color(0xFF7C2D12), Color(0xFF1C0A04)],
+      [Color(0xFFFDE047), Color(0xFFB45309), Color(0xFF271204)],
+    ],
+    galleryCaptions: [
+      '01 · Studio light on fresh clay',
+      '02 · Sunday sauce from scratch',
+      '03 · Vinyl & warm amber evenings',
+    ],
   ),
 ];
 
@@ -209,161 +288,203 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
   void _openDetail(AnalyticsCardData card) {
     Navigator.of(context).push(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 350),
-        pageBuilder: (_, animation, __) => FadeTransition(
-          opacity: animation,
-          child: AnalyticsDetailScreen(card: card),
-        ),
+        transitionDuration: const Duration(milliseconds: 440),
+        reverseTransitionDuration: const Duration(milliseconds: 360),
+        pageBuilder: (_, animation, secondaryAnimation) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: AnalyticsDetailScreen(card: card),
+          );
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final absProgress = _swipeProgress.abs();
+    final absProgress = _swipeProgress.abs().clamp(0.0, 1.0);
+    final visibleCount = math.min(3, _cards.length);
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Top Header ("Analytics" + chevron)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 30),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Analytics',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: -0.6,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {},
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white,
-                      size: 26,
-                    ),
-                  ),
-                ],
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: 24,
+        toolbarHeight: 64,
+        title: const Text(
+          'Analytics',
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            letterSpacing: -0.6,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 20),
+            child: IconButton(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Colors.white,
+                size: 26,
               ),
             ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            const SizedBox(height: 15),
 
             // Card Stack Deck
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: List.generate(
-                    math.min(3, _cards.length),
-                        (i) {
-                      // idx == 0 is front card, idx == 1 is 2nd card, idx == 2 is last (3rd) card
-                      final idx = math.min(3, _cards.length) - 1 - i;
-                      final card = _cards[idx];
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final maxWidth = constraints.maxWidth - 32;
 
-                      if (idx == 0) {
-                        final angle = (_dragOffset.dx / 900).clamp(-0.22, 0.22);
-                        return GestureDetector(
-                          onPanUpdate: _onPanUpdate,
-                          onPanEnd: _onPanEnd,
-                          onTap: () => _openDetail(card),
-                          child: Transform.translate(
-                            offset: _dragOffset,
-                            child: Transform.rotate(
-                              angle: angle,
-                              child: Stack(
-                                children: [
-                                  Hero(
-                                    tag: card.id,
-                                    child: Material(
-                                      color: Colors.transparent,
-                                      child: AiOsAnalyticsCard(data: card),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.topCenter,
+                      children: List.generate(
+                        visibleCount,
+                            (i) {
+                          // Render back-to-front so idx == 0 is painted last (on top)
+                          final idx = visibleCount - 1 - i;
+                          final card = _cards[idx];
+
+                          if (idx == 0) {
+                            final angle = (_dragOffset.dx / 900).clamp(-0.22, 0.22);
+                            return Positioned.fill(
+                              bottom: 24,
+                              child: GestureDetector(
+                                onPanUpdate: _onPanUpdate,
+                                onPanEnd: _onPanEnd,
+                                onTap: () => _openDetail(card),
+                                child: Transform.translate(
+                                  offset: _dragOffset,
+                                  child: Transform.rotate(
+                                    angle: angle,
+                                    child: Stack(
+                                      children: [
+                                        Hero(
+                                          tag: card.id,
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            child: AiOsAnalyticsCard(data: card),
+                                          ),
+                                        ),
+                                        if (_swipeProgress > 0.12)
+                                          _SwipeStampBadge(
+                                            label: 'LIKE',
+                                            color: const Color(0xFF34D399),
+                                            opacity: _swipeProgress,
+                                            alignment: Alignment.topRight,
+                                          ),
+                                        if (_swipeProgress < -0.12)
+                                          _SwipeStampBadge(
+                                            label: 'NOPE',
+                                            color: const Color(0xFFFF4D67),
+                                            opacity: -_swipeProgress,
+                                            alignment: Alignment.topRight,
+                                          ),
+                                      ],
                                     ),
                                   ),
-                                  if (_swipeProgress > 0.12)
-                                    _SwipeStampBadge(
-                                      label: 'SAVE',
-                                      color: const Color(0xFF34D399),
-                                      opacity: _swipeProgress,
-                                      alignment: Alignment.topRight,
-                                    ),
-                                  if (_swipeProgress < -0.12)
-                                    _SwipeStampBadge(
-                                      label: 'SKIP',
-                                      color: const Color(0xFFFF4D67),
-                                      opacity: -_swipeProgress,
-                                      alignment: Alignment.topRight,
-                                    ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      }
+                            );
+                          }
 
-                      // Base resting values for 2nd card (idx == 1) and 3rd/last card (idx == 2)
-                      final isSecond = idx == 1;
-                      final baseTopOffset = isSecond ? -15.0 : -27.0;
-                      final baseScale = isSecond ? 0.91 : 0.82;
-                      final baseSlant = isSecond ? -0.022 : 0.028;
-                      final baseOpacity = isSecond ? 0.78 : 0.44;
-                      final radius = isSecond ? 32.0 : 28.0;
+                          // idx == 1 (2nd card) & idx == 2 (3rd / back card)
+                          // Real Tinder behavior:
+                          // - Each back card maintains its slant while in the stack,
+                          //   and smoothly un-slants + widens as it promotes forward.
+                          // - The 3rd card is noticeably narrower and fainter than the 2nd card.
+                          // - Each card has a solid opaque backing so back cards never show through.
+                          final isSecond = idx == 1;
 
-                      // Smoothly promote each back card as the front card is swiped
-                      final topOffset = baseTopOffset + (absProgress * 12.0);
-                      final scale = baseScale + ((1.0 - baseScale) * absProgress);
-                      final slant = baseSlant * (1.0 - absProgress);
-                      final opacity =
-                      (baseOpacity + ((1.0 - baseOpacity) * absProgress))
-                          .clamp(0.0, 1.0);
+                          final startWidthFactor = isSecond ? 0.92 : 0.82;
+                          final endWidthFactor = isSecond ? 1.0 : 0.92;
+                          final widthFactor = startWidthFactor +
+                              ((endWidthFactor - startWidthFactor) * absProgress);
+                          final cardWidth = maxWidth * widthFactor;
 
-                      return Positioned.fill(
-                        top: topOffset,
-                        bottom: 24,
-                        child: Opacity(
-                          opacity: opacity,
-                          child: Transform.rotate(
-                            angle: slant,
-                            alignment: Alignment.topCenter,
-                            child: Transform.scale(
+                          final startScale = isSecond ? 0.94 : 0.86;
+                          final endScale = isSecond ? 1.0 : 0.94;
+                          final scale =
+                              startScale + ((endScale - startScale) * absProgress);
+
+                          final startTop = isSecond ? -15.0 : -27.0;
+                          final endTop = isSecond ? 0.0 : -15.0;
+                          final topOffset =
+                              startTop + ((endTop - startTop) * absProgress);
+
+                          // Slant stays active while stacked and smoothly straightens
+                          // to 0.0 as the card advances forward.
+                          final startSlant = isSecond ? -0.024 : 0.032;
+                          final endSlant = isSecond ? 0.0 : -0.024;
+                          final slant =
+                              startSlant + ((endSlant - startSlant) * absProgress);
+
+                          // Progressive faintness (2nd card slightly dimmed, 3rd card fainter)
+                          final startDim = isSecond ? 0.22 : 0.56;
+                          final endDim = isSecond ? 0.0 : 0.22;
+                          final dimAlpha =
+                          (startDim + ((endDim - startDim) * absProgress))
+                              .clamp(0.0, 0.85);
+
+                          final radius = isSecond ? 32.0 : 28.0;
+
+                          return Positioned(
+                            top: topOffset,
+                            bottom: 24,
+                            width: cardWidth,
+                            child: Transform.rotate(
+                              angle: slant,
                               alignment: Alignment.topCenter,
-                              scale: scale,
-                              child: Container(
-                                decoration: BoxDecoration(
+                              child: Transform.scale(
+                                alignment: Alignment.topCenter,
+                                scale: scale,
+                                child: ClipRRect(
                                   borderRadius: BorderRadius.circular(radius),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(
-                                      alpha: isSecond ? 0.14 : 0.08,
+                                  // Solid black base prevents any transparency between stacked cards
+                                  child: ColoredBox(
+                                    color: Colors.black,
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        AiOsAnalyticsCard(data: card),
+                                        IgnorePointer(
+                                          child: ColoredBox(
+                                            color: Colors.black
+                                                .withValues(alpha: dimAlpha),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    width: 1.0,
-                                  ),
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      card.peekColorStart,
-                                      card.peekColorEnd,
-                                    ],
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                          );
+                        },
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
 
@@ -516,6 +637,7 @@ class AiOsAnalyticsCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
+          color: Colors.black,
           borderRadius: BorderRadius.circular(36),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.18),
@@ -870,7 +992,7 @@ class _WeatherFooter extends StatelessWidget {
   }
 }
 
-/// Detail screen opened with Hero transition when tapping a card
+/// Scrollable dating profile screen opened with Hero transition when tapping a card
 class AnalyticsDetailScreen extends StatelessWidget {
   final AnalyticsCardData card;
   const AnalyticsDetailScreen({super.key, required this.card});
@@ -879,41 +1001,208 @@ class AnalyticsDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '${card.titleTop} ${card.titleBottom}',
-                    style: const TextStyle(
-                      fontSize: 22,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+              color: Colors.white, size: 28),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          '${card.matchName}, ${card.matchAge}',
+          style: const TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Chip(
+              backgroundColor: const Color(0xFF1C1C1E),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+              label: Text(
+                '${card.titleTop} · ${card.value}',
+                style: const TextStyle(fontSize: 12, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Hero(
+                  tag: card.id,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: SizedBox(
+                      height: 460,
+                      child: AiOsAnalyticsCard(data: card),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+
+                // Dating Identity & Vibe Header
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF111113),
+                    borderRadius: BorderRadius.circular(28),
+                    border:
+                    Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${card.matchName}, ${card.matchAge}',
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const Spacer(),
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 16,
+                            color: Colors.white.withValues(alpha: 0.65),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            card.location,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.white.withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        card.matchTagline,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.white.withValues(alpha: 0.72),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        card.bio,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          height: 1.5,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: card.interests
+                            .map(
+                              (tag) => Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.12),
+                              ),
+                            ),
+                            child: Text(
+                              tag,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        )
+                            .toList(),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'Moments & Gallery',
+                    style: TextStyle(
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: Hero(
-                  tag: card.id,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: AiOsAnalyticsCard(data: card),
-                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+
+                // Scrollable gallery cards
+                ...List.generate(card.galleryGradients.length, (index) {
+                  final colors = card.galleryGradients[index];
+                  final caption = card.galleryCaptions[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Container(
+                      height: 220,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.14),
+                        ),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: colors,
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              caption,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ]),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
