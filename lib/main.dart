@@ -220,17 +220,17 @@ class DeckStyleConfig {
     this.topGap = 18.0,
     this.bottomBarHeight = 75.0,
     this.secondWidthFactor = 0.78,
-    this.secondTopOffset = -15.0,
-    this.secondSlant = 0.048,
+    this.secondTopOffset = -20.0,
+    this.secondSlant = 0.058,
     this.secondDim = 0.20,
     this.secondOpacity = 0.92,
-    this.secondRadius = 28.0,
-    this.thirdWidthFactor = 0.6,
-    this.thirdTopOffset = -30.0,
-    this.thirdSlant = 0.026,
-    this.thirdDim = 0.54,
-    this.thirdOpacity = 0.62,
-    this.thirdRadius = 30.0,
+    this.secondRadius = 22.0,
+    this.thirdWidthFactor = 0.58,
+    this.thirdTopOffset = -35.0,
+    this.thirdSlant = -0.026,
+    this.thirdDim = 0.74,
+    this.thirdOpacity = 1,
+    this.thirdRadius = 18.0,
   });
 
   void reset() {
@@ -241,19 +241,19 @@ class DeckStyleConfig {
     frontRadius = 36.0;
     horizontalPadding = 16.0;
     topGap = 18.0;
-    bottomBarHeight = 90.0;
-    secondWidthFactor = 0.94;
-    secondTopOffset = -11.0;
-    secondSlant = -0.018;
+    bottomBarHeight = 75.0;
+    secondWidthFactor = 0.78;
+    secondTopOffset = -20.0;
+    secondSlant = -0.058;
     secondDim = 0.20;
     secondOpacity = 0.92;
-    secondRadius = 34.0;
-    thirdWidthFactor = 0.86;
-    thirdTopOffset = -20.0;
-    thirdSlant = 0.026;
-    thirdDim = 0.54;
-    thirdOpacity = 0.62;
-    thirdRadius = 30.0;
+    secondRadius = 22.0;
+    thirdWidthFactor = 0.58;
+    thirdTopOffset = -35.0;
+    thirdSlant = -0.026;
+    thirdDim = 0.74;
+    thirdOpacity = 1;
+    thirdRadius = 18.0;
   }
 
   String toDartSnippet() =>
