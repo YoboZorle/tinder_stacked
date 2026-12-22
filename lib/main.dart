@@ -43,7 +43,6 @@ class AnalyticsCardData {
   final String location;
   final Color peekColorStart;
   final Color peekColorEnd;
-  // Dating profile details for the scrollable detail page
   final String matchName;
   final int matchAge;
   final String matchTagline;
@@ -290,7 +289,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 440),
         reverseTransitionDuration: const Duration(milliseconds: 360),
-        pageBuilder: (_, animation, secondaryAnimation) {
+        pageBuilder: (_, animation, __) {
           final curved = CurvedAnimation(
             parent: animation,
             curve: Curves.easeOutCubic,
@@ -308,6 +307,9 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
   Widget build(BuildContext context) {
     final absProgress = _swipeProgress.abs().clamp(0.0, 1.0);
     final visibleCount = math.min(3, _cards.length);
+    final screenH = MediaQuery.of(context).size.height;
+    final topGap = (screenH * 0.022).clamp(10.0, 24.0);
+    final bottomBarHeight = (screenH * 0.11).clamp(74.0, 98.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -317,7 +319,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 24,
-        toolbarHeight: 64,
+        toolbarHeight: 60,
         title: const Text(
           'Analytics',
           style: TextStyle(
@@ -345,13 +347,14 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
         top: false,
         child: Column(
           children: [
-            const SizedBox(height: 15),
+            SizedBox(height: topGap),
 
             // Card Stack Deck
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final maxWidth = constraints.maxWidth - 32;
+                  final maxWidth = math.max(200.0, constraints.maxWidth - 32);
+                  final bottomPad = math.min(20.0, constraints.maxHeight * 0.035);
 
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -361,14 +364,13 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                       children: List.generate(
                         visibleCount,
                             (i) {
-                          // Render back-to-front so idx == 0 is painted last (on top)
                           final idx = visibleCount - 1 - i;
                           final card = _cards[idx];
 
                           if (idx == 0) {
                             final angle = (_dragOffset.dx / 900).clamp(-0.22, 0.22);
                             return Positioned.fill(
-                              bottom: 24,
+                              bottom: bottomPad,
                               child: GestureDetector(
                                 onPanUpdate: _onPanUpdate,
                                 onPanEnd: _onPanEnd,
@@ -408,59 +410,52 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                             );
                           }
 
-                          // idx == 1 (2nd card) & idx == 2 (3rd / back card)
-                          // Real Tinder behavior:
-                          // - Each back card maintains its slant while in the stack,
-                          //   and smoothly un-slants + widens as it promotes forward.
-                          // - The 3rd card is noticeably narrower and fainter than the 2nd card.
-                          // - Each card has a solid opaque backing so back cards never show through.
+                          // Exact reference measurements for stacked peeking cards:
+                          // - 2nd card: peeks ~11px above front card, slight counter slant (-0.018 rad), 94% width
+                          // - 3rd card: peeks ~20px above front card, slightly more slant (+0.026 rad), 86% width, fainter
                           final isSecond = idx == 1;
 
-                          final startWidthFactor = isSecond ? 0.92 : 0.82;
-                          final endWidthFactor = isSecond ? 1.0 : 0.92;
+                          final startWidthFactor = isSecond ? 0.94 : 0.86;
+                          final endWidthFactor = isSecond ? 1.0 : 0.94;
                           final widthFactor = startWidthFactor +
                               ((endWidthFactor - startWidthFactor) * absProgress);
                           final cardWidth = maxWidth * widthFactor;
 
-                          final startScale = isSecond ? 0.94 : 0.86;
-                          final endScale = isSecond ? 1.0 : 0.94;
-                          final scale =
-                              startScale + ((endScale - startScale) * absProgress);
-
-                          final startTop = isSecond ? -15.0 : -27.0;
-                          final endTop = isSecond ? 0.0 : -15.0;
+                          final startTop = isSecond ? -11.0 : -20.0;
+                          final endTop = isSecond ? 0.0 : -11.0;
                           final topOffset =
                               startTop + ((endTop - startTop) * absProgress);
 
-                          // Slant stays active while stacked and smoothly straightens
-                          // to 0.0 as the card advances forward.
-                          final startSlant = isSecond ? -0.024 : 0.032;
-                          final endSlant = isSecond ? 0.0 : -0.024;
+                          final startSlant = isSecond ? -0.018 : 0.026;
+                          final endSlant = isSecond ? 0.0 : -0.018;
                           final slant =
                               startSlant + ((endSlant - startSlant) * absProgress);
 
-                          // Progressive faintness (2nd card slightly dimmed, 3rd card fainter)
-                          final startDim = isSecond ? 0.22 : 0.56;
-                          final endDim = isSecond ? 0.0 : 0.22;
+                          final startDim = isSecond ? 0.20 : 0.54;
+                          final endDim = isSecond ? 0.0 : 0.20;
                           final dimAlpha =
                           (startDim + ((endDim - startDim) * absProgress))
                               .clamp(0.0, 0.85);
 
-                          final radius = isSecond ? 32.0 : 28.0;
+                          final startOpacity = isSecond ? 0.92 : 0.62;
+                          final endOpacity = isSecond ? 1.0 : 0.92;
+                          final cardOpacity = (startOpacity +
+                              ((endOpacity - startOpacity) * absProgress))
+                              .clamp(0.0, 1.0);
+
+                          final radius = isSecond ? 34.0 : 30.0;
 
                           return Positioned(
                             top: topOffset,
-                            bottom: 24,
+                            bottom: bottomPad,
                             width: cardWidth,
-                            child: Transform.rotate(
-                              angle: slant,
-                              alignment: Alignment.topCenter,
-                              child: Transform.scale(
+                            child: Opacity(
+                              opacity: cardOpacity,
+                              child: Transform.rotate(
+                                angle: slant,
                                 alignment: Alignment.topCenter,
-                                scale: scale,
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(radius),
-                                  // Solid black base prevents any transparency between stacked cards
                                   child: ColoredBox(
                                     color: Colors.black,
                                     child: Stack(
@@ -490,7 +485,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
 
             // Bottom Action Bar (X Button, Curved Tick Dial, + Button)
             SizedBox(
-              height: 98,
+              height: bottomBarHeight,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
@@ -509,7 +504,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                     ),
                     Expanded(
                       child: SizedBox(
-                        height: 60,
+                        height: 56,
                         child: CustomPaint(
                           painter: _CurvedTickDialPainter(
                             progress: _swipeProgress,
@@ -624,7 +619,7 @@ class _CircleActionButton extends StatelessWidget {
   }
 }
 
-/// Main visual card matching the exact Ai OS Version 2.0 aesthetic
+/// Main visual card matching the exact Ai OS Version 2.0 aesthetic & responsive sizing
 class AiOsAnalyticsCard extends StatelessWidget {
   final AnalyticsCardData data;
 
@@ -636,6 +631,7 @@ class AiOsAnalyticsCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(36),
       child: Container(
         width: double.infinity,
+        height: double.infinity,
         decoration: BoxDecoration(
           color: Colors.black,
           borderRadius: BorderRadius.circular(36),
@@ -647,7 +643,6 @@ class AiOsAnalyticsCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // Soft top-left & center glow overlay
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -663,49 +658,48 @@ class AiOsAnalyticsCard extends StatelessWidget {
                 ),
               ),
             ),
-            // Card Content
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Card Title (top left)
-                  Text(
-                    data.titleTop,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      height: 1.15,
-                    ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final hPad = (constraints.maxWidth * 0.062).clamp(16.0, 24.0);
+                final vPad = (constraints.maxHeight * 0.036).clamp(14.0, 24.0);
+
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, vPad),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        data.titleTop,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          height: 1.15,
+                        ),
+                      ),
+                      Text(
+                        data.titleBottom,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white.withValues(alpha: 0.60),
+                          height: 1.15,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (data.kind == CardKind.wind)
+                        _WindCardBody(data: data)
+                      else
+                        _WeatherCardBody(data: data),
+                      const Spacer(),
+                      if (data.kind == CardKind.wind)
+                        _WindFooter()
+                      else
+                        _WeatherFooter(),
+                    ],
                   ),
-                  Text(
-                    data.titleBottom,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white.withValues(alpha: 0.60),
-                      height: 1.15,
-                    ),
-                  ),
-
-                  const Spacer(),
-
-                  // Specific Layout for Wind vs Weather/other cards
-                  if (data.kind == CardKind.wind)
-                    _WindCardBody(data: data)
-                  else
-                    _WeatherCardBody(data: data),
-
-                  const Spacer(),
-
-                  // Bottom Footer
-                  if (data.kind == CardKind.wind)
-                    _WindFooter()
-                  else
-                    _WeatherFooter(),
-                ],
-              ),
+                );
+              },
             ),
           ],
         ),
@@ -771,58 +765,56 @@ class _WindCardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          Text(
-            data.unitOrSub,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: Colors.white.withValues(alpha: 0.65),
-              letterSpacing: 1.5,
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availH = constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
+        final compassSize = (availH * 0.56).clamp(110.0, 200.0);
+        final dotHeight = (availH * 0.15).clamp(36.0, 52.0);
+        final gap = (availH * 0.06).clamp(8.0, 24.0);
+
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                data.unitOrSub,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.65),
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                height: dotHeight,
+                width: dotHeight * 1.85,
+                child: CustomPaint(
+                  painter: _DotMatrixPainter(text: data.value),
+                ),
+              ),
+              SizedBox(height: gap),
+              SizedBox(
+                width: compassSize + 24,
+                height: compassSize + 24,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: Size(compassSize, compassSize),
+                      painter: _WindCompassPainter(),
+                    ),
+                    Positioned(top: 0, child: Text('N', style: _dirStyle)),
+                    Positioned(bottom: 0, child: Text('S', style: _dirStyle)),
+                    Positioned(left: 0, child: Text('W', style: _dirStyle)),
+                    Positioned(right: 0, child: Text('E', style: _dirStyle)),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          SizedBox(
-            height: 52,
-            width: 96,
-            child: CustomPaint(
-              painter: _DotMatrixPainter(text: data.value),
-            ),
-          ),
-          const SizedBox(height: 28),
-          SizedBox(
-            width: 210,
-            height: 210,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(184, 184),
-                  painter: _WindCompassPainter(),
-                ),
-                Positioned(
-                  top: 0,
-                  child: Text('N', style: _dirStyle),
-                ),
-                Positioned(
-                  bottom: 0,
-                  child: Text('S', style: _dirStyle),
-                ),
-                Positioned(
-                  left: 0,
-                  child: Text('W', style: _dirStyle),
-                ),
-                Positioned(
-                  right: 0,
-                  child: Text('E', style: _dirStyle),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -839,59 +831,70 @@ class _WeatherCardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availH = constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
+        final dotHeight = (availH * 0.18).clamp(40.0, 64.0);
+        final arcHeight = (availH * 0.24).clamp(52.0, 90.0);
+        final midGap = (availH * 0.04).clamp(8.0, 18.0);
+        final arcGap = (availH * 0.09).clamp(14.0, 42.0);
+
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(width: 14),
-              SizedBox(
-                height: 64,
-                width: 118,
-                child: CustomPaint(
-                  painter: _DotMatrixPainter(text: data.value),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    height: dotHeight,
+                    width: dotHeight * 1.84,
+                    child: CustomPaint(
+                      painter: _DotMatrixPainter(text: data.value),
+                    ),
+                  ),
+                  Container(
+                    margin: const EdgeInsets.only(top: 2, left: 2),
+                    width: 12,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: midGap),
+              Text(
+                data.unitOrSub,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
                 ),
               ),
-              Container(
-                margin: const EdgeInsets.only(top: 2, left: 2),
-                width: 13,
-                height: 16,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(color: Colors.white, width: 1.5),
+              const SizedBox(height: 2),
+              Text(
+                data.location,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.white.withValues(alpha: 0.68),
+                ),
+              ),
+              SizedBox(height: arcGap),
+              SizedBox(
+                width: 230,
+                height: arcHeight,
+                child: CustomPaint(
+                  painter: _SunArcPainter(),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
-          Text(
-            data.unitOrSub,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            data.location,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.68),
-            ),
-          ),
-          const SizedBox(height: 46),
-          SizedBox(
-            width: 240,
-            height: 90,
-            child: CustomPaint(
-              painter: _SunArcPainter(),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -900,15 +903,16 @@ class _WindFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 52,
+          height: 44,
           width: double.infinity,
           child: CustomPaint(
             painter: _DottedWavePainter(),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -957,7 +961,7 @@ class _WeatherFooter extends StatelessWidget {
         Column(
           children: [
             const Icon(Icons.wb_sunny_outlined, color: Colors.white, size: 18),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Text(
               'Good Sun',
               style: TextStyle(
@@ -999,6 +1003,9 @@ class AnalyticsDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenH = MediaQuery.of(context).size.height;
+    final heroCardHeight = (screenH * 0.56).clamp(320.0, 480.0);
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -1012,6 +1019,7 @@ class AnalyticsDetailScreen extends StatelessWidget {
         ),
         title: Text(
           '${card.matchName}, ${card.matchAge}',
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -1036,7 +1044,7 @@ class AnalyticsDetailScreen extends StatelessWidget {
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 Hero(
@@ -1044,12 +1052,12 @@ class AnalyticsDetailScreen extends StatelessWidget {
                   child: Material(
                     color: Colors.transparent,
                     child: SizedBox(
-                      height: 460,
+                      height: heroCardHeight,
                       child: AiOsAnalyticsCard(data: card),
                     ),
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
 
                 // Dating Identity & Vibe Header
                 Container(
@@ -1065,16 +1073,19 @@ class AnalyticsDetailScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            '${card.matchName}, ${card.matchAge}',
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              letterSpacing: -0.5,
+                          Expanded(
+                            child: Text(
+                              '${card.matchName}, ${card.matchAge}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                letterSpacing: -0.5,
+                              ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           Icon(
                             Icons.location_on_outlined,
                             size: 16,
@@ -1139,7 +1150,7 @@ class AnalyticsDetailScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
@@ -1153,14 +1164,13 @@ class AnalyticsDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // Scrollable gallery cards
                 ...List.generate(card.galleryGradients.length, (index) {
                   final colors = card.galleryGradients[index];
                   final caption = card.galleryCaptions[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Container(
-                      height: 220,
+                      height: 200,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(28),
@@ -1337,7 +1347,7 @@ class _SunArcPainter extends CustomPainter {
         ..strokeWidth = 1.0,
     );
 
-    final sunPos = Offset(size.width * 0.56, 22);
+    final sunPos = Offset(size.width * 0.56, math.min(22.0, size.height * 0.28));
     canvas.drawCircle(sunPos, 6.5, Paint()..color = Colors.white);
     canvas.drawCircle(
       sunPos,
@@ -1369,13 +1379,13 @@ class _DottedWavePainter extends CustomPainter {
 
     final markerX = size.width * 0.85;
     canvas.drawLine(
-      Offset(markerX, 10),
+      Offset(markerX, 8),
       Offset(markerX, size.height - 6),
       Paint()
         ..color = Colors.white.withValues(alpha: 0.45)
         ..strokeWidth = 1.2,
     );
-    canvas.drawCircle(Offset(markerX, 10), 2.5, Paint()..color = Colors.white);
+    canvas.drawCircle(Offset(markerX, 8), 2.5, Paint()..color = Colors.white);
     canvas.drawCircle(
       Offset(markerX, size.height - 6),
       2.5,
