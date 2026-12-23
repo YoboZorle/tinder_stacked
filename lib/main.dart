@@ -1497,6 +1497,7 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
           child: IndexedStack(
             index: store.tab.index,
             sizing: StackFit.expand,
+            clipBehavior: Clip.none,
             children: [
               for (final tab in HomeTab.values)
                 _opened.contains(tab) ? _pageFor(tab) : const SizedBox.shrink(),
@@ -1590,6 +1591,58 @@ class SafeSpaceTopBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A scrolling tab page whose app bar and controls slide away together while
+/// scrolling down, and slide back as soon as the user scrolls up a little.
+class _CollapsingTabPage extends StatelessWidget {
+  final String title;
+  final Widget controls;
+  final double controlsHeight;
+  final ScrollController controller;
+  final Widget sliver;
+
+  const _CollapsingTabPage({
+    required this.title,
+    required this.controls,
+    required this.controlsHeight,
+    required this.controller,
+    required this.sliver,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      controller: controller,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverAppBar(
+          floating: true,
+          snap: true,
+          primary: false, // SafeSpaceShell already clears the status bar.
+          automaticallyImplyLeading: false,
+          backgroundColor: Colors.black,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          titleSpacing: 0,
+          toolbarHeight: 50,
+          title: SafeSpaceTopBar(title: _TabTitle(title)),
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(controlsHeight),
+            child: SizedBox(height: controlsHeight, child: controls),
+          ),
+        ),
+        sliver,
+      ],
+    );
+  }
+}
+
+/// Shows a changed list from its first person.
+void _backToTop(ScrollController controller) {
+  if (controller.hasClients) controller.jumpTo(0);
 }
 
 class _TabTitle extends StatelessWidget {
@@ -1821,19 +1874,6 @@ class _DeckPose {
 
   /// Highest point this card reaches once its slant lifts one top corner.
   double get highestPoint => top - (width / 2) * math.sin(slant.abs());
-}
-
-/// Stops cards at the bottom edge of the app bar. The sides and bottom stay
-/// open so a swiped card can still fly off the screen.
-class _BelowAppBarClipper extends CustomClipper<Rect> {
-  const _BelowAppBarClipper();
-
-  @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(-size.width * 2, 0, size.width * 3, size.height * 2);
-
-  @override
-  bool shouldReclip(_BelowAppBarClipper oldClipper) => false;
 }
 
 class MatchDeckScreen extends StatefulWidget {
@@ -2080,9 +2120,9 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     ];
   }
 
-  /// Space the slanted cards need above the front card, at rest and at every
-  /// point of a swipe. The deck starts this far down so nothing reaches the
-  /// app bar, whatever the Deck Controls are set to.
+  /// Space the slanted cards behind need above the front card, at rest and at
+  /// every point of a swipe. The deck starts this far down so the stack never
+  /// covers the app bar by itself, whatever the Deck Controls are set to.
   double _spaceAboveFrontCard(double deckW, double frontW) {
     final poses = _restingPoses(deckW: deckW, frontW: frontW, frontTop: 0);
     var highest = 0.0;
@@ -2130,25 +2170,24 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     final absProgress = _swipeProgress.abs().clamp(0.0, 1.0);
     final visibleCount = math.min(poses.length, _profiles.length);
 
-    return ClipRect(
-      clipper: const _BelowAppBarClipper(),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: sidePadding),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.topCenter,
-          children: [
-            for (var idx = visibleCount - 1; idx >= 0; idx--)
-              _buildCard(
-                profile: _profiles[idx],
-                isFront: idx == 0,
-                pose: idx == 0
-                    ? poses[0]
-                    : _DeckPose.lerp(poses[idx], poses[idx - 1], absProgress),
-                frontSize: Size(frontW, frontH),
-              ),
-          ],
-        ),
+    // Nothing here is clipped. The deck is painted after the app bar, so a card
+    // that is dragged or tilted upwards passes in front of it, never under it.
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: sidePadding),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          for (var idx = visibleCount - 1; idx >= 0; idx--)
+            _buildCard(
+              profile: _profiles[idx],
+              isFront: idx == 0,
+              pose: idx == 0
+                  ? poses[0]
+                  : _DeckPose.lerp(poses[idx], poses[idx - 1], absProgress),
+              frontSize: Size(frontW, frontH),
+            ),
+        ],
       ),
     );
   }
@@ -3902,12 +3941,19 @@ class DiscoverTab extends StatefulWidget {
 
 class _DiscoverTabState extends State<DiscoverTab> {
   final TextEditingController _search = TextEditingController();
+  final ScrollController _scroll = ScrollController();
   _DiscoverFilter _filter = _DiscoverFilter.all;
 
   @override
   void dispose() {
     _search.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  void _updateResults(VoidCallback change) {
+    setState(change);
+    _backToTop(_scroll);
   }
 
   bool _matchesSearch(DatingProfileData p) {
@@ -3929,132 +3975,141 @@ class _DiscoverTabState extends State<DiscoverTab> {
         .where((p) => _filter.accepts(p) && _matchesSearch(p))
         .toList();
 
-    return Column(
-      children: [
-        const SafeSpaceTopBar(title: _TabTitle('Discover')),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-          child: TextField(
-            controller: _search,
-            onChanged: (_) => setState(() {}),
-            onTapOutside: (_) => FocusScope.of(context).unfocus(),
-            textInputAction: TextInputAction.search,
-            style: const TextStyle(fontSize: 15, color: Colors.white),
-            decoration: InputDecoration(
-              hintText: 'Name, city, work or interest',
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: Colors.white.withValues(alpha: 0.6),
-              ),
-              suffixIcon: _search.text.isEmpty
-                  ? null
-                  : IconButton(
-                tooltip: 'Clear search',
-                icon: const Icon(Icons.close_rounded, size: 20),
-                onPressed: () => setState(_search.clear),
-              ),
-              filled: true,
-              fillColor: const Color(0xFF1C1C1E),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide.none,
+    return _CollapsingTabPage(
+      title: 'Discover',
+      controller: _scroll,
+      controlsHeight: 114,
+      controls: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: SizedBox(
+              height: 48,
+              child: TextField(
+                controller: _search,
+                onChanged: (_) => _updateResults(() {}),
+                onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                textInputAction: TextInputAction.search,
+                style: const TextStyle(fontSize: 15, color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: 'Name, city, work or interest',
+                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    color: Colors.white.withValues(alpha: 0.6),
+                  ),
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    onPressed: () => _updateResults(_search.clear),
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFF1C1C1E),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-        SizedBox(
-          height: 36,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: _DiscoverFilter.values.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, index) {
-              final filter = _DiscoverFilter.values[index];
-              return _FilterChipButton(
-                label: filter.label,
-                selected: filter == _filter,
-                onTap: () => setState(() => _filter = filter),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: results.isEmpty
-              ? const _EmptyState(
-            icon: Icons.search_off_rounded,
-            title: 'No one fits that yet',
-            message: 'Try another city, or choose All to see everyone.',
-          )
-              : GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 240,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 0.7,
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _DiscoverFilter.values.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, index) {
+                final filter = _DiscoverFilter.values[index];
+                return _FilterChipButton(
+                  label: filter.label,
+                  selected: filter == _filter,
+                  onTap: () => _updateResults(() => _filter = filter),
+                );
+              },
             ),
-            itemCount: results.length,
-            itemBuilder: (context, index) {
-              final profile = results[index];
-              final liked = store.isLiked(profile.id);
-              final matched = store.isMatched(profile.id);
-              final heroTag = 'discover_${profile.id}';
+          ),
+        ],
+      ),
+      sliver: results.isEmpty
+          ? const SliverFillRemaining(
+        hasScrollBody: false,
+        child: _EmptyState(
+          icon: Icons.search_off_rounded,
+          title: 'No one fits that yet',
+          message: 'Try another city, or choose All to see everyone.',
+        ),
+      )
+          : SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 240,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 0.7,
+          ),
+          itemCount: results.length,
+          itemBuilder: (context, index) {
+            final profile = results[index];
+            final liked = store.isLiked(profile.id);
+            final matched = store.isMatched(profile.id);
+            final heroTag = 'discover_${profile.id}';
 
-              return ProfileTile(
-                key: ValueKey(heroTag),
-                profile: profile,
+            return ProfileTile(
+              key: ValueKey(heroTag),
+              profile: profile,
+              heroTag: heroTag,
+              onTap: () => openProfile(
+                context,
+                profile,
                 heroTag: heroTag,
-                onTap: () => openProfile(
-                  context,
-                  profile,
-                  heroTag: heroTag,
-                  onLike: () {
-                    Navigator.of(context).pop();
-                    likeAndAnnounce(context, profile);
-                  },
-                  onPass: () => Navigator.of(context).pop(),
+                onLike: () {
+                  Navigator.of(context).pop();
+                  likeAndAnnounce(context, profile);
+                },
+                onPass: () => Navigator.of(context).pop(),
+              ),
+              corner: IconButton(
+                tooltip: matched
+                    ? 'Open chat with ${profile.name}'
+                    : liked
+                    ? 'Take back like'
+                    : 'Like ${profile.name}',
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.5),
+                  foregroundColor: liked ? _pink : Colors.white,
+                  minimumSize: const Size(38, 38),
                 ),
-                corner: IconButton(
-                  tooltip: matched
-                      ? 'Open chat with ${profile.name}'
+                icon: Icon(
+                  matched
+                      ? Icons.chat_bubble_rounded
                       : liked
-                      ? 'Take back like'
-                      : 'Like ${profile.name}',
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black.withValues(alpha: 0.5),
-                    foregroundColor: liked ? _pink : Colors.white,
-                    minimumSize: const Size(38, 38),
-                  ),
-                  icon: Icon(
-                    matched
-                        ? Icons.chat_bubble_rounded
-                        : liked
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    size: 19,
-                  ),
-                  onPressed: () {
-                    if (matched) {
-                      openChat(
-                        Navigator.of(context),
-                        store.threadWith(profile.id)!,
-                      );
-                    } else if (liked) {
-                      store.withdrawLike(profile);
-                    } else {
-                      likeAndAnnounce(context, profile);
-                    }
-                  },
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: 19,
                 ),
-              );
-            },
-          ),
+                onPressed: () {
+                  if (matched) {
+                    openChat(
+                      Navigator.of(context),
+                      store.threadWith(profile.id)!,
+                    );
+                  } else if (liked) {
+                    store.withdrawLike(profile);
+                  } else {
+                    likeAndAnnounce(context, profile);
+                  }
+                },
+              ),
+            );
+          },
         ),
-      ],
+      ),
     );
   }
 }
@@ -4071,7 +4126,19 @@ class LikedYouTab extends StatefulWidget {
 }
 
 class _LikedYouTabState extends State<LikedYouTab> {
+  final ScrollController _scroll = ScrollController();
   bool _showSent = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _show({required bool sent}) {
+    setState(() => _showSent = sent);
+    _backToTop(_scroll);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -4080,121 +4147,124 @@ class _LikedYouTabState extends State<LikedYouTab> {
     final sent = store.likesSent;
     final people = _showSent ? sent : received;
 
-    return Column(
-      children: [
-        const SafeSpaceTopBar(title: _TabTitle('Liked You')),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            height: 40,
-            child: Row(
+    return _CollapsingTabPage(
+      title: 'Liked You',
+      controller: _scroll,
+      controlsHeight: 60,
+      controls: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: SizedBox(
+          height: 40,
+          child: Row(
+            children: [
+              Expanded(
+                child: _FilterChipButton(
+                  label: 'Likes you · ${received.length}',
+                  selected: !_showSent,
+                  onTap: () => _show(sent: false),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _FilterChipButton(
+                  label: 'You liked · ${sent.length}',
+                  selected: _showSent,
+                  onTap: () => _show(sent: true),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      sliver: people.isEmpty
+          ? SliverFillRemaining(
+        hasScrollBody: false,
+        child: _EmptyState(
+          icon: Icons.favorite_border_rounded,
+          title: _showSent ? 'No likes sent yet' : 'You’re all caught up',
+          message: _showSent
+              ? 'People you like appear here until they like you back.'
+              : 'New likes will appear here. Your matches are in Chats.',
+        ),
+      )
+          : SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 240,
+            mainAxisSpacing: 14,
+            crossAxisSpacing: 12,
+            childAspectRatio: 0.6,
+          ),
+          itemCount: people.length,
+          itemBuilder: (context, index) {
+            final profile = people[index];
+            final heroTag = 'liked_${profile.id}';
+
+            void accept() => likeAndAnnounce(context, profile);
+            void refuse() => _showSent
+                ? store.withdrawLike(profile)
+                : store.decline(profile);
+
+            return Column(
+              key: ValueKey(heroTag),
               children: [
                 Expanded(
-                  child: _FilterChipButton(
-                    label: 'Likes you · ${received.length}',
-                    selected: !_showSent,
-                    onTap: () => setState(() => _showSent = false),
+                  child: ProfileTile(
+                    profile: profile,
+                    heroTag: heroTag,
+                    onTap: () => openProfile(
+                      context,
+                      profile,
+                      heroTag: heroTag,
+                      onLike: () {
+                        Navigator.of(context).pop();
+                        accept();
+                      },
+                      onPass: () {
+                        Navigator.of(context).pop();
+                        refuse();
+                      },
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _FilterChipButton(
-                    label: 'You liked · ${sent.length}',
-                    selected: _showSent,
-                    onTap: () => setState(() => _showSent = true),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 40,
+                  child: _showSent
+                      ? _TileButton(
+                    label: 'Take back',
+                    color: const Color(0xFF1C1C1E),
+                    textColor: Colors.white,
+                    onTap: refuse,
+                  )
+                      : Row(
+                    children: [
+                      Expanded(
+                        child: _TileButton(
+                          label: 'Pass',
+                          color: const Color(0xFF1C1C1E),
+                          textColor: Colors.white,
+                          onTap: refuse,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _TileButton(
+                          label: 'Like',
+                          color: _mint,
+                          textColor: Colors.black,
+                          onTap: accept,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-          ),
+            );
+          },
         ),
-        Expanded(
-          child: people.isEmpty
-              ? _EmptyState(
-            icon: Icons.favorite_border_rounded,
-            title: _showSent ? 'No likes sent yet' : 'You’re all caught up',
-            message: _showSent
-                ? 'People you like appear here until they like you back.'
-                : 'New likes will appear here. Your matches are in Chats.',
-          )
-              : GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 240,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 12,
-              childAspectRatio: 0.6,
-            ),
-            itemCount: people.length,
-            itemBuilder: (context, index) {
-              final profile = people[index];
-              final heroTag = 'liked_${profile.id}';
-
-              void accept() => likeAndAnnounce(context, profile);
-              void refuse() => _showSent
-                  ? store.withdrawLike(profile)
-                  : store.decline(profile);
-
-              return Column(
-                key: ValueKey(heroTag),
-                children: [
-                  Expanded(
-                    child: ProfileTile(
-                      profile: profile,
-                      heroTag: heroTag,
-                      onTap: () => openProfile(
-                        context,
-                        profile,
-                        heroTag: heroTag,
-                        onLike: () {
-                          Navigator.of(context).pop();
-                          accept();
-                        },
-                        onPass: () {
-                          Navigator.of(context).pop();
-                          refuse();
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 40,
-                    child: _showSent
-                        ? _TileButton(
-                      label: 'Take back',
-                      color: const Color(0xFF1C1C1E),
-                      textColor: Colors.white,
-                      onTap: refuse,
-                    )
-                        : Row(
-                      children: [
-                        Expanded(
-                          child: _TileButton(
-                            label: 'Pass',
-                            color: const Color(0xFF1C1C1E),
-                            textColor: Colors.white,
-                            onTap: refuse,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: _TileButton(
-                            label: 'Like',
-                            color: _mint,
-                            textColor: Colors.black,
-                            onTap: accept,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
