@@ -419,7 +419,7 @@ class DeckStyleConfig {
     this.frontHeightFactor = 1.0,
     this.frontVerticalOffset = 0.0,
     this.frontRadius = 36.0,
-    this.horizontalPadding = 16.0,
+    this.horizontalPadding = 10.0,
     this.topGap = 18.0,
     this.bottomBarHeight = 75.0,
     this.secondWidthFactor = 0.78,
@@ -440,7 +440,7 @@ class DeckStyleConfig {
     frontHeightFactor = 1.0;
     frontVerticalOffset = 0.0;
     frontRadius = 36.0;
-    horizontalPadding = 16.0;
+    horizontalPadding = 10.0;
     topGap = 18.0;
     bottomBarHeight = 75.0;
     secondWidthFactor = 0.78;
@@ -1096,7 +1096,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
                     constraints.maxWidth - (_cfg.horizontalPadding * 2),
                   );
                   final bottomPad = math.min(
-                    18.0,
+                    5.0,
                     constraints.maxHeight * 0.032,
                   );
                   final availCardH = math.max(
