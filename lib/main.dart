@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 void main() {
@@ -911,17 +912,20 @@ class DeckStyleConfig {
     this.frontWidthFactor = 1.0,
     this.frontHeightFactor = 1.0,
     this.frontVerticalOffset = 0.0,
-    this.frontRadius = 36.0,
-    this.horizontalPadding = 10.0,
-    this.topGap = 8.0,
-    this.bottomBarHeight = 64.0,
+    this.frontRadius = 30.0,
+
+    this.horizontalPadding = 5.0,
+    this.topGap = 2.0,
+    this.bottomBarHeight = 60.0,
+
     this.secondWidthFactor = 0.78,
-    this.secondTopOffset = -20.0,
-    this.secondSlant = 0.058,
+    this.secondTopOffset = -15.0,
+    this.secondSlant = 0.038,
     this.secondDim = 0.20,
     this.secondRadius = 22.0,
+
     this.thirdWidthFactor = 0.58,
-    this.thirdTopOffset = -35.0,
+    this.thirdTopOffset = -31.0,
     this.thirdSlant = -0.026,
     this.thirdDim = 0.62,
     this.thirdRadius = 18.0,
@@ -932,17 +936,20 @@ class DeckStyleConfig {
     frontWidthFactor = 1.0;
     frontHeightFactor = 1.0;
     frontVerticalOffset = 0.0;
-    frontRadius = 36.0;
-    horizontalPadding = 10.0;
-    topGap = 8.0;
-    bottomBarHeight = 64.0;
+    frontRadius = 30.0;
+
+    horizontalPadding = 5.0;
+    topGap = 2.0;
+    bottomBarHeight = 60.0;
+
     secondWidthFactor = 0.78;
-    secondTopOffset = -20.0;
-    secondSlant = 0.058;
+    secondTopOffset = -15.0;
+    secondSlant = 0.038;
     secondDim = 0.20;
     secondRadius = 22.0;
+
     thirdWidthFactor = 0.58;
-    thirdTopOffset = -35.0;
+    thirdTopOffset = -31.0;
     thirdSlant = -0.026;
     thirdDim = 0.62;
     thirdRadius = 18.0;
@@ -1153,10 +1160,15 @@ class SafeSpaceStore extends ChangeNotifier {
   ];
   final DeckStyleConfig deckStyle = DeckStyleConfig();
   final List<ChatThread> threads = [];
+
+  /// Everyone the user has chosen, matches included, in the order chosen.
   final Set<String> _likedIds = {};
   final Set<String> _declinedIds = {};
 
   HomeTab tab = HomeTab.marriage;
+
+  /// Which list the Liked You page shows: people who like you, or your picks.
+  bool showPicks = false;
 
   /// Null shows bright and dark together.
   PhotoTone? deckTone;
@@ -1226,6 +1238,11 @@ class SafeSpaceStore extends ChangeNotifier {
         matchedAt: ago(const Duration(hours: 20)),
       ),
     ]);
+
+    // Someone you matched with is someone you chose, so they are picks too.
+    final oldestFirst = [...threads]
+      ..sort((a, b) => a.matchedAt.compareTo(b.matchedAt));
+    _likedIds.addAll(oldestFirst.map((thread) => thread.profile.id));
   }
 
   // --- Lookups -------------------------------------------------------------
@@ -1238,7 +1255,7 @@ class SafeSpaceStore extends ChangeNotifier {
   }
 
   bool isMatched(String id) => threadWith(id) != null;
-  bool isLiked(String id) => _likedIds.contains(id) || isMatched(id);
+  bool isLiked(String id) => _likedIds.contains(id);
 
   List<DatingProfileData> get likesYou => everyone
       .where(
@@ -1246,8 +1263,11 @@ class SafeSpaceStore extends ChangeNotifier {
   )
       .toList();
 
-  List<DatingProfileData> get likesSent =>
-      everyone.where((p) => isLiked(p.id) && !isMatched(p.id)).toList();
+  /// My picks: the people the user has chosen and liked, newest first.
+  List<DatingProfileData> get picks => [
+    for (final id in _likedIds.toList().reversed)
+      everyone.firstWhere((p) => p.id == id),
+  ];
 
   int get unreadMessages =>
       threads.fold(0, (total, thread) => total + thread.unread);
@@ -1255,14 +1275,6 @@ class SafeSpaceStore extends ChangeNotifier {
   List<DatingProfileData> get deckSource => deckTone == null
       ? _deckProfiles
       : _deckProfiles.where((p) => p.photoTone == deckTone).toList();
-
-  /// Today's three best matches, shown by "View my 3 picks".
-  List<DatingProfileData> get picks {
-    final sorted = [..._deckProfiles]..sort(
-          (a, b) => b.compatibilityPercent.compareTo(a.compatibilityPercent),
-    );
-    return sorted.take(3).toList();
-  }
 
   /// The user's own profile as other people see it.
   DatingProfileData get me => DatingProfileData(
@@ -1301,7 +1313,14 @@ class SafeSpaceStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Likes [profile]. Returns true when this creates a new match.
+  /// Opens the Liked You page on the user's picks or on their admirers.
+  void openLikes({required bool picks}) {
+    showPicks = picks;
+    tab = HomeTab.likedYou;
+    notifyListeners();
+  }
+
+  /// Adds [profile] to the picks. Returns true when this creates a new match.
   bool like(DatingProfileData profile) {
     if (isLiked(profile.id)) return false;
     _declinedIds.remove(profile.id);
@@ -1508,7 +1527,7 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
             child: Container(
               height: math.max(58.0, store.deckStyle.bottomBarHeight),
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1557,7 +1576,7 @@ class SafeSpaceTopBar extends StatelessWidget {
     final photo = _signedInUser.photos.first;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 16, 4),
+      padding: const EdgeInsets.fromLTRB(12, 2, 16, 2),
       child: Row(
         children: [
           SizedBox(
@@ -1593,51 +1612,154 @@ class SafeSpaceTopBar extends StatelessWidget {
   }
 }
 
-/// A scrolling tab page whose app bar and controls slide away together while
-/// scrolling down, and slide back as soon as the user scrolls up a little.
-class _CollapsingTabPage extends StatelessWidget {
+/// A scrolling tab page with a header that shrinks but never fully leaves.
+///
+/// Scrolling down slides the app bar and [collapsing] away while [sticky] moves
+/// up and stays at the top. Scrolling up a little brings everything back.
+class _CollapsingTabPage extends StatefulWidget {
   final String title;
-  final Widget controls;
-  final double controlsHeight;
+  final Widget sticky;
+  final double stickyHeight;
+  final Widget? collapsing;
+  final double collapsingHeight;
   final ScrollController controller;
   final Widget sliver;
 
   const _CollapsingTabPage({
     required this.title,
-    required this.controls,
-    required this.controlsHeight,
+    required this.sticky,
+    required this.stickyHeight,
+    this.collapsing,
+    this.collapsingHeight = 0,
     required this.controller,
     required this.sliver,
   });
 
   @override
+  State<_CollapsingTabPage> createState() => _CollapsingTabPageState();
+}
+
+class _CollapsingTabPageState extends State<_CollapsingTabPage>
+    with TickerProviderStateMixin {
+  @override
   Widget build(BuildContext context) {
     return CustomScrollView(
-      controller: controller,
+      controller: widget.controller,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        SliverAppBar(
+        SliverPersistentHeader(
+          pinned: true,
           floating: true,
-          snap: true,
-          primary: false, // SafeSpaceShell already clears the status bar.
-          automaticallyImplyLeading: false,
-          backgroundColor: Colors.black,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-          titleSpacing: 0,
-          toolbarHeight: 50,
-          title: SafeSpaceTopBar(title: _TabTitle(title)),
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(controlsHeight),
-            child: SizedBox(height: controlsHeight, child: controls),
+          delegate: _StickyHeaderDelegate(
+            tickers: this,
+            title: widget.title,
+            sticky: widget.sticky,
+            stickyHeight: widget.stickyHeight,
+            collapsing: widget.collapsing,
+            collapsingHeight: widget.collapsingHeight,
           ),
         ),
-        sliver,
+        widget.sliver,
       ],
     );
   }
+}
+
+class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  static const double _barHeight = 50;
+
+  final TickerProvider tickers;
+  final String title;
+  final Widget sticky;
+  final double stickyHeight;
+  final Widget? collapsing;
+  final double collapsingHeight;
+
+  const _StickyHeaderDelegate({
+    required this.tickers,
+    required this.title,
+    required this.sticky,
+    required this.stickyHeight,
+    required this.collapsing,
+    required this.collapsingHeight,
+  });
+
+  @override
+  double get maxExtent => _barHeight + stickyHeight + collapsingHeight;
+
+  @override
+  double get minExtent => stickyHeight;
+
+  @override
+  TickerProvider get vsync => tickers;
+
+  // Finishes a half-open header once the finger lifts.
+  @override
+  FloatingHeaderSnapConfiguration get snapConfiguration =>
+      FloatingHeaderSnapConfiguration(
+        curve: Curves.easeOutCubic,
+        duration: const Duration(milliseconds: 240),
+      );
+
+  // Tapping the search box opens the whole header, so the filters are there.
+  @override
+  PersistentHeaderShowOnScreenConfiguration get showOnScreenConfiguration =>
+      const PersistentHeaderShowOnScreenConfiguration(
+        minShowOnScreenExtent: double.infinity,
+      );
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    // 0 is fully open. 1 leaves only the sticky part.
+    final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
+    final fade = (1 - t * 1.5).clamp(0.0, 1.0);
+
+    return ClipRect(
+      child: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (collapsing != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: collapsingHeight,
+                child: IgnorePointer(
+                  ignoring: t > 0.5,
+                  child: Opacity(opacity: fade, child: collapsing),
+                ),
+              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: -_barHeight * t,
+              height: _barHeight,
+              child: IgnorePointer(
+                ignoring: t > 0.5,
+                child: Opacity(
+                  opacity: fade,
+                  child: SafeSpaceTopBar(title: _TabTitle(title)),
+                ),
+              ),
+            ),
+            // Painted last, so the filters slide away behind it.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: _barHeight * (1 - t),
+              height: stickyHeight,
+              child: ColoredBox(color: Colors.black, child: sticky),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_StickyHeaderDelegate oldDelegate) => true;
 }
 
 /// Shows a changed list from its first person.
@@ -1795,22 +1917,26 @@ void openChat(NavigatorState navigator, ChatThread thread) {
   );
 }
 
-/// Likes [profile] and tells the user what happened.
-void likeAndAnnounce(
+/// Adds [profile] to the picks and tells the user what happened.
+void likeAndAnnounce(BuildContext context, DatingProfileData profile) {
+  final store = SafeSpaceScope.of(context);
+  if (store.isLiked(profile.id)) return;
+  final matched = store.like(profile);
+  announceLike(context, profile, matched: matched);
+}
+
+void announceLike(
     BuildContext context,
     DatingProfileData profile, {
-      bool confirmSent = true,
+      required bool matched,
+      bool confirmPick = true,
     }) {
   final store = SafeSpaceScope.of(context);
-  final alreadyLiked = store.isLiked(profile.id);
-  final matched = store.like(profile);
-  if (alreadyLiked) return;
-
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
   if (matched) {
-    if (!store.matchAlerts) return;
-    final thread = store.threadWith(profile.id)!;
+    final thread = store.threadWith(profile.id);
+    if (!store.matchAlerts || thread == null) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -1823,10 +1949,10 @@ void likeAndAnnounce(
           ),
         ),
       );
-  } else if (confirmSent) {
+  } else if (confirmPick) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(_notice('${profile.name} will see that you like her'));
+      ..showSnackBar(_notice('${profile.name} is in your picks'));
   }
 }
 
@@ -2001,6 +2127,11 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     final targetX = isLike ? screenWidth * 1.35 : -screenWidth * 1.35;
     final swiped = _profiles.first;
 
+    // Choose the person now, so the card already shows it as it leaves. The
+    // card stays in the deck and carries that mark when it comes round again.
+    final isNewPick = isLike && !_store.isLiked(swiped.id);
+    final matched = isNewPick && _store.like(swiped);
+
     // The stack behind moves up over the whole swipe instead of jumping
     // forward as soon as the front card starts to leave.
     final startProgress = isLike
@@ -2035,7 +2166,9 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
       _isAnimatingOut = false;
     });
     _warmUpcomingPhotos();
-    if (isLike) likeAndAnnounce(context, swiped, confirmSent: false);
+    if (isNewPick) {
+      announceLike(context, swiped, matched: matched, confirmPick: false);
+    }
   }
 
   void _openProfileDetail(DatingProfileData profile) {
@@ -2068,15 +2201,19 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: _surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (sheetContext) => _PicksSheet(
-        picks: _store.picks,
         onOpen: (profile) {
           Navigator.of(sheetContext).pop();
           _openProfileDetail(profile);
+        },
+        onMessage: (thread) {
+          Navigator.of(sheetContext).pop();
+          openChat(Navigator.of(context), thread);
         },
       ),
     );
@@ -2241,6 +2378,10 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
                             1.0,
                           ),
                           photoSize: frontSize,
+                          introPosition: _positionOf(profile),
+                          introTotal: _store.deckSource.length,
+                          isPick: _store.isLiked(profile.id),
+                          isMatch: _store.isMatched(profile.id),
                           swipeProgress: swipe,
                           onLike: () => _triggerSwipe(isLike: true),
                         ),
@@ -2276,15 +2417,15 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     );
   }
 
+  /// Which card of today's deck this is, counting from 1.
+  int _positionOf(DatingProfileData profile) =>
+      _store.deckSource.indexWhere((p) => p.id == profile.id) + 1;
+
   @override
   Widget build(BuildContext context) {
-    final source = _store.deckSource;
-    final position = _profiles.isEmpty
-        ? 0
-        : source.indexWhere((p) => p.id == _profiles.first.id) + 1;
-    final picks = _store.picks;
+    final position = _profiles.isEmpty ? 0 : _positionOf(_profiles.first);
 
-    // Top to bottom: app bar, slanted stack with "View my 3 picks" on its
+    // Top to bottom: app bar, slanted stack with "View my picks" on its
     // bottom edge. The bottom tabs come after this page, in SafeSpaceShell.
     return Column(
       children: [
@@ -2315,7 +2456,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Text(
-                '$position/${source.length}',
+                '$position/${_store.deckSource.length}',
                 style: const TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
@@ -2336,76 +2477,101 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
                 ),
               ),
 
-              // "View my 3 picks" stays fixed on the bottom edge of the stack
+              // "View my picks" stays fixed on the bottom edge of the stack
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 8,
+                bottom: 0,
                 child: Center(
-                  child: GestureDetector(
-                    onTap: _openPicks,
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(6, 5, 14, 5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1A1A1D).withValues(alpha: 0.95),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 52,
-                            height: 24,
-                            child: Stack(
-                              children: [
-                                for (var k = 0; k < picks.length; k++)
-                                  Positioned(
-                                    left: k * 14.0,
-                                    child: Container(
-                                      width: 24,
-                                      height: 24,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: const Color(0xFF2C2C2E),
-                                        border: Border.all(
-                                          color: const Color(0xFF1A1A1D),
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                      child: _RoundPhoto(
-                                        photo: picks[k].photos.first,
-                                        size: 21,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'View my 3 picks',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 14,
-                            color: Colors.white.withValues(alpha: 0.72),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  child: _PicksPill(picks: _store.picks, onTap: _openPicks),
                 ),
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Opens the user's picks. Shows the three people chosen most recently.
+class _PicksPill extends StatelessWidget {
+  static const double _height = 48;
+  static const double _photo = 32;
+  static const double _step = 23;
+
+  final List<DatingProfileData> picks;
+  final VoidCallback onTap;
+  const _PicksPill({required this.picks, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = picks.take(3).toList();
+    final label = switch (picks.length) {
+      0 => 'No picks yet',
+      1 => 'View my pick',
+      final count => 'View my $count picks',
+    };
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: _height,
+        padding: EdgeInsets.only(left: shown.isEmpty ? 18 : 8, right: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1A1D).withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (shown.isNotEmpty) ...[
+              SizedBox(
+                width: _photo + _step * (shown.length - 1),
+                height: _photo,
+                child: Stack(
+                  children: [
+                    // Last to first, so the newest pick is on top.
+                    for (var k = shown.length - 1; k >= 0; k--)
+                      Positioned(
+                        key: ValueKey('pick_${shown[k].id}'),
+                        left: k * _step,
+                        child: Container(
+                          width: _photo,
+                          height: _photo,
+                          padding: const EdgeInsets.all(2),
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFF1A1A1D),
+                          ),
+                          child: _RoundPhoto(
+                            photo: shown[k].photos.first,
+                            size: _photo - 4,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.arrow_forward_rounded,
+              size: 16,
+              color: Colors.white.withValues(alpha: 0.72),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -2917,7 +3083,8 @@ class _SwipeStampBadge extends StatelessWidget {
 }
 
 /// Full-frame user image card with subtle top/bottom gradients, identity &
-/// compatibility info, "Likes you 😍" pill, INTRO counter, and heart button.
+/// compatibility info, "Likes you 😍" or "You chose" pill, INTRO counter
+/// (this card out of all cards in the deck), and heart button.
 class SafeSpaceProfileCard extends StatelessWidget {
   final DatingProfileData profile;
   final double borderRadius;
@@ -2929,6 +3096,14 @@ class SafeSpaceProfileCard extends StatelessWidget {
 
   /// Fixed photo size, so the photo does not rescale while the card grows.
   final Size? photoSize;
+
+  /// Where this card is in the deck, and how many cards there are.
+  final int introPosition;
+  final int introTotal;
+
+  /// Whether the user has chosen this person, and whether it is mutual.
+  final bool isPick;
+  final bool isMatch;
   final VoidCallback? onLike;
 
   const SafeSpaceProfileCard({
@@ -2939,14 +3114,19 @@ class SafeSpaceProfileCard extends StatelessWidget {
     this.swipeProgress = 0.0,
     this.detailsOpacity = 1.0,
     this.photoSize,
+    required this.introPosition,
+    required this.introTotal,
+    this.isPick = false,
+    this.isMatch = false,
     this.onLike,
   });
 
   @override
   Widget build(BuildContext context) {
     final photo = profile.photos.isNotEmpty ? profile.photos.first : null;
-    final totalPhotos = math.max(1, profile.photos.length);
-    final introFormatted = '01 / ${totalPhotos.toString().padLeft(2, '0')}';
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final introFormatted =
+        '${twoDigits(introPosition)} / ${twoDigits(introTotal)}';
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
@@ -3126,7 +3306,7 @@ class SafeSpaceProfileCard extends StatelessWidget {
                         Positioned(
                           left: 18,
                           right: 18,
-                          bottom: 48,
+                          bottom: 58, // Clears the picks pill.
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
@@ -3135,7 +3315,14 @@ class SafeSpaceProfileCard extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (profile.likesYou) ...[
+                                    if (isPick) ...[
+                                      _ChosenPill(
+                                        label: isMatch
+                                            ? 'You and ${profile.name} matched'
+                                            : 'You chose ${profile.name}',
+                                      ),
+                                      const SizedBox(height: 8),
+                                    ] else if (profile.likesYou) ...[
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 11,
@@ -3186,11 +3373,14 @@ class SafeSpaceProfileCard extends StatelessWidget {
                                     : 1.0,
                                 child: GestureDetector(
                                   onTap: onLike,
-                                  child: Container(
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
                                     width: 52,
                                     height: 52,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF262628)
+                                      color: isPick
+                                          ? _pink
+                                          : const Color(0xFF262628)
                                           .withValues(alpha: 0.88),
                                       shape: BoxShape.circle,
                                     ),
@@ -3212,6 +3402,42 @@ class SafeSpaceProfileCard extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// Marks someone the user has chosen, on cards and on the full profile.
+class _ChosenPill extends StatelessWidget {
+  final String label;
+  const _ChosenPill({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      decoration: BoxDecoration(
+        color: _pink,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.favorite_rounded, size: 13, color: Colors.white),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -3278,6 +3504,22 @@ class UserProfileDetailScreen extends StatefulWidget {
 
 class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
   int _photoIndex = 0;
+  bool _isPick = false;
+  bool _isMatch = false;
+
+  /// Set once Like or Pass is tapped, so the buttons do not change while the
+  /// page is closing.
+  bool _leaving = false;
+
+  void _leaveWith(VoidCallback? action) {
+    if (_leaving) return;
+    _leaving = true;
+    if (action != null) {
+      action();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
 
   void _selectPhoto(int index) {
     if (widget.profile.photos.isEmpty) return;
@@ -3289,6 +3531,11 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final p = widget.profile;
+    final store = SafeSpaceScope.of(context);
+    if (!_leaving) {
+      _isPick = store.isLiked(p.id);
+      _isMatch = store.isMatched(p.id);
+    }
     final screenH = MediaQuery.sizeOf(context).height;
     final heroHeight = (screenH * 0.56).clamp(320.0, 490.0);
     final activePhoto = p.photos.isNotEmpty
@@ -3481,6 +3728,10 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          if (_isPick)
+                            _ChosenPill(
+                              label: _isMatch ? 'Matched' : 'In your picks',
+                            ),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 11,
@@ -3691,13 +3942,44 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
           ),
         ],
       ),
-      // Hidden where there is nothing to decide: your own preview and matches.
+      // Hidden where there is nothing to decide: your own preview and chats.
       bottomNavigationBar: widget.onLike == null && widget.onPass == null
           ? null
           : SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
-          child: Row(
+          child: _isPick
+              ? SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _isMatch
+                    ? const Color(0xFF5CE1B6)
+                    : const Color(0xFF1C1C1E),
+                foregroundColor: _isMatch ? Colors.black : Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              onPressed: () {
+                final thread = store.threadWith(p.id);
+                if (thread != null) {
+                  openChat(Navigator.of(context), thread);
+                } else {
+                  store.withdrawLike(p);
+                }
+              },
+              icon: Icon(
+                _isMatch ? Icons.chat_bubble_rounded : Icons.undo_rounded,
+                size: 20,
+              ),
+              label: Text(
+                _isMatch ? 'Message ${p.name}' : 'Remove from my picks',
+              ),
+            ),
+          )
+              : Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
@@ -3710,7 +3992,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
-                  onPressed: widget.onPass ?? () => Navigator.of(context).pop(),
+                  onPressed: () => _leaveWith(widget.onPass),
                   icon: const Icon(Icons.close_rounded, size: 20),
                   label: const Text('Pass'),
                 ),
@@ -3726,7 +4008,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
-                  onPressed: widget.onLike ?? () => Navigator.of(context).pop(),
+                  onPressed: () => _leaveWith(widget.onLike),
                   icon: const Icon(Icons.favorite_rounded, size: 20),
                   label: const Text('Like'),
                 ),
@@ -3978,62 +4260,59 @@ class _DiscoverTabState extends State<DiscoverTab> {
     return _CollapsingTabPage(
       title: 'Discover',
       controller: _scroll,
-      controlsHeight: 114,
-      controls: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-            child: SizedBox(
-              height: 48,
-              child: TextField(
-                controller: _search,
-                onChanged: (_) => _updateResults(() {}),
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                textInputAction: TextInputAction.search,
-                style: const TextStyle(fontSize: 15, color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'Name, city, work or interest',
-                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: Colors.white.withValues(alpha: 0.6),
-                  ),
-                  suffixIcon: _search.text.isEmpty
-                      ? null
-                      : IconButton(
-                    tooltip: 'Clear search',
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    onPressed: () => _updateResults(_search.clear),
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFF1C1C1E),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
+      stickyHeight: 66,
+      sticky: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        child: SizedBox(
+          height: 48,
+          child: TextField(
+            controller: _search,
+            onChanged: (_) => _updateResults(() {}),
+            onTapOutside: (_) => FocusScope.of(context).unfocus(),
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(fontSize: 15, color: Colors.white),
+            decoration: InputDecoration(
+              hintText: 'Name, city, work or interest',
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: Colors.white.withValues(alpha: 0.6),
+              ),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                tooltip: 'Clear search',
+                icon: const Icon(Icons.close_rounded, size: 20),
+                onPressed: () => _updateResults(_search.clear),
+              ),
+              filled: true,
+              fillColor: const Color(0xFF1C1C1E),
+              contentPadding: const EdgeInsets.symmetric(vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide.none,
               ),
             ),
           ),
-          SizedBox(
-            height: 36,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _DiscoverFilter.values.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, index) {
-                final filter = _DiscoverFilter.values[index];
-                return _FilterChipButton(
-                  label: filter.label,
-                  selected: filter == _filter,
-                  onTap: () => _updateResults(() => _filter = filter),
-                );
-              },
-            ),
-          ),
-        ],
+        ),
+      ),
+      collapsingHeight: 48,
+      collapsing: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: _DiscoverFilter.values.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, index) {
+            final filter = _DiscoverFilter.values[index];
+            return _FilterChipButton(
+              label: filter.label,
+              selected: filter == _filter,
+              onTap: () => _updateResults(() => _filter = filter),
+            );
+          },
+        ),
       ),
       sliver: results.isEmpty
           ? const SliverFillRemaining(
@@ -4054,7 +4333,7 @@ class _DiscoverTabState extends State<DiscoverTab> {
             childAspectRatio: 0.7,
           ),
           itemCount: results.length,
-          itemBuilder: (context, index) {
+          itemBuilder: (_, index) {
             final profile = results[index];
             final liked = store.isLiked(profile.id);
             final matched = store.isMatched(profile.id);
@@ -4078,7 +4357,7 @@ class _DiscoverTabState extends State<DiscoverTab> {
                 tooltip: matched
                     ? 'Open chat with ${profile.name}'
                     : liked
-                    ? 'Take back like'
+                    ? 'Remove ${profile.name} from my picks'
                     : 'Like ${profile.name}',
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.black.withValues(alpha: 0.5),
@@ -4127,7 +4406,6 @@ class LikedYouTab extends StatefulWidget {
 
 class _LikedYouTabState extends State<LikedYouTab> {
   final ScrollController _scroll = ScrollController();
-  bool _showSent = false;
 
   @override
   void dispose() {
@@ -4135,8 +4413,8 @@ class _LikedYouTabState extends State<LikedYouTab> {
     super.dispose();
   }
 
-  void _show({required bool sent}) {
-    setState(() => _showSent = sent);
+  void _show({required bool picks}) {
+    SafeSpaceScope.of(context).openLikes(picks: picks);
     _backToTop(_scroll);
   }
 
@@ -4144,14 +4422,15 @@ class _LikedYouTabState extends State<LikedYouTab> {
   Widget build(BuildContext context) {
     final store = SafeSpaceScope.of(context);
     final received = store.likesYou;
-    final sent = store.likesSent;
-    final people = _showSent ? sent : received;
+    final picks = store.picks;
+    final showPicks = store.showPicks;
+    final people = showPicks ? picks : received;
 
     return _CollapsingTabPage(
       title: 'Liked You',
       controller: _scroll,
-      controlsHeight: 60,
-      controls: Padding(
+      stickyHeight: 60,
+      sticky: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: SizedBox(
           height: 40,
@@ -4160,16 +4439,16 @@ class _LikedYouTabState extends State<LikedYouTab> {
               Expanded(
                 child: _FilterChipButton(
                   label: 'Likes you · ${received.length}',
-                  selected: !_showSent,
-                  onTap: () => _show(sent: false),
+                  selected: !showPicks,
+                  onTap: () => _show(picks: false),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _FilterChipButton(
-                  label: 'You liked · ${sent.length}',
-                  selected: _showSent,
-                  onTap: () => _show(sent: true),
+                  label: 'My picks · ${picks.length}',
+                  selected: showPicks,
+                  onTap: () => _show(picks: true),
                 ),
               ),
             ],
@@ -4181,10 +4460,10 @@ class _LikedYouTabState extends State<LikedYouTab> {
         hasScrollBody: false,
         child: _EmptyState(
           icon: Icons.favorite_border_rounded,
-          title: _showSent ? 'No likes sent yet' : 'You’re all caught up',
-          message: _showSent
-              ? 'People you like appear here until they like you back.'
-              : 'New likes will appear here. Your matches are in Chats.',
+          title: showPicks ? 'No picks yet' : 'You’re all caught up',
+          message: showPicks
+              ? 'Everyone you choose and like is kept here.'
+              : 'New likes will appear here. People you chose are in My picks.',
         ),
       )
           : SliverPadding(
@@ -4197,14 +4476,13 @@ class _LikedYouTabState extends State<LikedYouTab> {
             childAspectRatio: 0.6,
           ),
           itemCount: people.length,
-          itemBuilder: (context, index) {
+          itemBuilder: (_, index) {
             final profile = people[index];
             final heroTag = 'liked_${profile.id}';
 
             void accept() => likeAndAnnounce(context, profile);
-            void refuse() => _showSent
-                ? store.withdrawLike(profile)
-                : store.decline(profile);
+            void refuse() => store.decline(profile);
+            final thread = store.threadWith(profile.id);
 
             return Column(
               key: ValueKey(heroTag),
@@ -4231,12 +4509,14 @@ class _LikedYouTabState extends State<LikedYouTab> {
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 40,
-                  child: _showSent
+                  child: showPicks
                       ? _TileButton(
-                    label: 'Take back',
-                    color: const Color(0xFF1C1C1E),
-                    textColor: Colors.white,
-                    onTap: refuse,
+                    label: thread != null ? 'Message' : 'Remove',
+                    color: thread != null ? _mint : const Color(0xFF1C1C1E),
+                    textColor: thread != null ? Colors.black : Colors.white,
+                    onTap: () => thread != null
+                        ? openChat(Navigator.of(context), thread)
+                        : store.withdrawLike(profile),
                   )
                       : Row(
                     children: [
@@ -4860,7 +5140,19 @@ class MyProfileScreen extends StatelessWidget {
                 _ProfileCount(
                   count: store.likesYou.length,
                   label: 'Likes you',
-                  onTap: () => _leaveTo(context, store, HomeTab.likedYou),
+                  onTap: () {
+                    store.openLikes(picks: false);
+                    Navigator.of(context).pop();
+                  },
+                ),
+                const SizedBox(width: 10),
+                _ProfileCount(
+                  count: store.picks.length,
+                  label: 'My picks',
+                  onTap: () {
+                    store.openLikes(picks: true);
+                    Navigator.of(context).pop();
+                  },
                 ),
                 const SizedBox(width: 10),
                 _ProfileCount(
@@ -5142,16 +5434,19 @@ class _EditBioSheetState extends State<_EditBioSheet> {
 }
 
 // ---------------------------------------------------------------------------
-// My 3 picks
+// My picks
 // ---------------------------------------------------------------------------
 
 class _PicksSheet extends StatelessWidget {
-  final List<DatingProfileData> picks;
   final ValueChanged<DatingProfileData> onOpen;
-  const _PicksSheet({required this.picks, required this.onOpen});
+  final ValueChanged<ChatThread> onMessage;
+  const _PicksSheet({required this.onOpen, required this.onMessage});
 
   @override
   Widget build(BuildContext context) {
+    final store = SafeSpaceScope.of(context);
+    final picks = store.picks;
+
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -5160,14 +5455,18 @@ class _PicksSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 4),
-              child: _TabTitle('My 3 picks'),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: _TabTitle(
+                picks.isEmpty ? 'My picks' : 'My picks · ${picks.length}',
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 14),
               child: Text(
-                'Your strongest matches in today’s deck',
+                picks.isEmpty
+                    ? 'Swipe right or tap the heart to choose someone.'
+                    : 'People you have chosen and liked',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.white.withValues(alpha: 0.68),
@@ -5220,7 +5519,9 @@ class _PicksSheet extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              pick.headline,
+                              store.isMatched(pick.id)
+                                  ? 'You matched. Say hello.'
+                                  : 'Waiting for ${pick.name} to like you back',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -5232,10 +5533,21 @@ class _PicksSheet extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: Colors.white.withValues(alpha: 0.5),
-                      ),
+                      if (store.threadWith(pick.id) case final thread?)
+                        IconButton(
+                          tooltip: 'Message ${pick.name}',
+                          onPressed: () => onMessage(thread),
+                          icon: const Icon(
+                            Icons.chat_bubble_rounded,
+                            size: 21,
+                            color: _mint,
+                          ),
+                        )
+                      else
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.white.withValues(alpha: 0.5),
+                        ),
                     ],
                   ),
                 ),
