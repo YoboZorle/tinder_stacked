@@ -705,15 +705,15 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
           children: [
             // Clean header without AppBar so swipes never clip under an AppBar
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 20, 16),
+              padding: const EdgeInsets.fromLTRB(24, 6, 20, 18),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
                     'Analytics',
                     style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
                       color: Colors.white,
                       letterSpacing: -0.6,
                     ),
