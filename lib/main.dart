@@ -12,199 +12,404 @@ void main() {
       systemNavigationBarColor: Colors.black,
     ),
   );
-  runApp(const AiOsAnalyticsApp());
+  runApp(const MatchDeckApp());
 }
 
-class AiOsAnalyticsApp extends StatelessWidget {
-  const AiOsAnalyticsApp({super.key});
+class MatchDeckApp extends StatelessWidget {
+  const MatchDeckApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ai OS Analytics',
+      title: 'Discover',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: Colors.black),
-      home: const AnalyticsDeckScreen(),
+      home: const MatchDeckScreen(),
     );
   }
 }
 
-enum CardKind { wind, weather, airQuality, uvIndex }
+class DatingPrompt {
+  final String question;
+  final String answer;
 
-class AnalyticsCardData {
-  final String id;
-  final CardKind kind;
-  final String titleTop;
-  final String titleBottom;
-  final String value;
-  final String unitOrSub;
-  final String location;
-  final Color peekColorStart;
-  final Color peekColorEnd;
-  final String matchName;
-  final int matchAge;
-  final String matchTagline;
-  final String bio;
-  final List<String> interests;
-  final List<List<Color>> galleryGradients;
-  final List<String> galleryCaptions;
+  const DatingPrompt({required this.question, required this.answer});
+}
 
-  const AnalyticsCardData({
-    required this.id,
-    required this.kind,
-    required this.titleTop,
-    required this.titleBottom,
-    required this.value,
-    required this.unitOrSub,
-    required this.location,
-    required this.peekColorStart,
-    required this.peekColorEnd,
-    required this.matchName,
-    required this.matchAge,
-    required this.matchTagline,
-    required this.bio,
-    required this.interests,
-    required this.galleryGradients,
-    required this.galleryCaptions,
+class UserPhoto {
+  final String url;
+  final String caption;
+  final List<Color> fallbackGradient;
+
+  const UserPhoto({
+    required this.url,
+    required this.caption,
+    required this.fallbackGradient,
   });
 }
 
-const List<AnalyticsCardData> _initialCards = [
-  AnalyticsCardData(
-    id: 'wind_01',
-    kind: CardKind.wind,
-    titleTop: 'Wind',
-    titleBottom: 'Speed',
-    value: '07',
-    unitOrSub: 'MPH',
-    location: 'New York',
-    peekColorStart: Color(0xFF8FB0FF),
-    peekColorEnd: Color(0xFF0A3CFF),
-    matchName: 'Elena',
-    matchAge: 27,
-    matchTagline: 'Coastal breeze chaser & late-night vinyl DJ',
+class DatingProfileData {
+  final String id;
+  final String name;
+  final int age;
+  final String city;
+  final String distanceLabel;
+  final String intention;
+  final int compatibilityPercent;
+  final String headline;
+  final String bio;
+  final List<String> interests;
+  final Map<String, String> aboutDetails;
+  final List<DatingPrompt> prompts;
+  final List<UserPhoto> photos;
+  final List<Color> accentGradient;
+
+  const DatingProfileData({
+    required this.id,
+    required this.name,
+    required this.age,
+    required this.city,
+    required this.distanceLabel,
+    required this.intention,
+    required this.compatibilityPercent,
+    required this.headline,
+    required this.bio,
+    required this.interests,
+    required this.aboutDetails,
+    required this.prompts,
+    required this.photos,
+    required this.accentGradient,
+  });
+}
+
+const List<DatingProfileData> _initialProfiles = [
+  DatingProfileData(
+    id: 'cindy_33',
+    name: 'Cindy',
+    age: 33,
+    city: 'Brooklyn, NY',
+    distanceLabel: '3 km away',
+    intention: 'Long-term relationship',
+    compatibilityPercent: 95,
+    headline: 'Art director · Sunday bakery runs & film photography',
     bio:
-    'Always down for spontaneous rooftop sunsets, breezy ferry rides to Brooklyn, and finding the sharpest espresso in town.',
-    interests: ['Sailing', 'Vinyl', 'Espresso', 'Film Photo'],
-    galleryGradients: [
-      [Color(0xFFB4C6FC), Color(0xFF0047FF), Color(0xFF061036)],
-      [Color(0xFF38BDF8), Color(0xFF1D4ED8), Color(0xFF090D16)],
-      [Color(0xFF818CF8), Color(0xFF312E81), Color(0xFF09090B)],
+        'Looking for someone emotionally grounded, funny without trying too hard, and down for unhurried weekend mornings, live jazz, and spontaneous coastal drives.',
+    interests: [
+      'Film Photography',
+      'Jazz Bars',
+      'Sourdough & Coffee',
+      'Art Galleries',
+      'Pilates',
+      'Road Trips',
     ],
-    galleryCaptions: [
-      '01 · Breezy harbor walk at dusk',
-      '02 · Spinning ambient sets in Williamsburg',
-      '03 · Morning wind & iced oat latte',
+    aboutDetails: {
+      'Looking for': 'Long-term partner',
+      'Work': 'Brand & Art Director',
+      'Height': '5\'6" (168 cm)',
+      'Languages': 'English, Mandarin',
+      'Drinking': 'Wine / cocktails socially',
+      'Smoking': 'Never',
+    },
+    prompts: [
+      DatingPrompt(
+        question: 'A green flag I always notice',
+        answer:
+            'You tip well, stay calm when plans shift, and actually listen to the second half of a story.',
+      ),
+      DatingPrompt(
+        question: 'Our ideal Sunday together',
+        answer:
+            'Croissants and iced lattes at 9:30 AM, wandering a small gallery, then cooking dinner with good music playing.',
+      ),
+      DatingPrompt(
+        question: 'Two truths and a lie',
+        answer:
+            'I once shot a magazine cover on a disposable camera, I make killer garlic noodles, and I can run a sub-25 5K.',
+      ),
     ],
+    photos: [
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80',
+        caption: '01 · Golden hour by the water',
+        fallbackGradient: [
+          Color(0xFF4F46E5),
+          Color(0xFF1E1B4B),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80',
+        caption: '02 · Laughing between frames in the studio',
+        fallbackGradient: [
+          Color(0xFF7C3AED),
+          Color(0xFF311042),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80',
+        caption: '03 · Morning espresso before a shoot',
+        fallbackGradient: [
+          Color(0xFF2563EB),
+          Color(0xFF0F172A),
+          Color(0xFF050507),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+        caption: '04 · Late evening city lights',
+        fallbackGradient: [
+          Color(0xFF9333EA),
+          Color(0xFF1E1B4B),
+          Color(0xFF09090B),
+        ],
+      ),
+    ],
+    accentGradient: [Color(0xFF2563EB), Color(0xFF1E1B4B), Color(0xFF09090B)],
   ),
-  AnalyticsCardData(
-    id: 'weather_01',
-    kind: CardKind.weather,
-    titleTop: 'Weather',
-    titleBottom: 'Today',
-    value: '29',
-    unitOrSub: 'Sun',
-    location: 'New York',
-    peekColorStart: Color(0xFFFF2A3B),
-    peekColorEnd: Color(0xFFD91B5C),
-    matchName: 'Sora',
-    matchAge: 26,
-    matchTagline: 'Golden-hour architect & weekend road-tripper',
+  DatingProfileData(
+    id: 'sora_28',
+    name: 'Sora',
+    age: 28,
+    city: 'Manhattan, NY',
+    distanceLabel: '5 km away',
+    intention: 'Serious & intentional',
+    compatibilityPercent: 91,
+    headline: 'Architect · Rooftop sunsets & late-night ramen',
     bio:
-    'Chasing 29°C sunny days, warm evening walks, and honest conversations. Looking for someone intentional, curious, and playful.',
-    interests: ['Golden Hour', 'Architecture', 'Running', 'Street Food'],
-    galleryGradients: [
-      [Color(0xFFFF2A3B), Color(0xFF7D0A2E), Color(0xFF2A0518)],
-      [Color(0xFFFB7185), Color(0xFF9F1239), Color(0xFF1F0610)],
-      [Color(0xFFF97316), Color(0xFF831843), Color(0xFF180814)],
+        'Spent my twenties sketching buildings and collecting travel notebooks. Hoping to meet someone warm, curious, and up for both quiet nights in and lively dinners.',
+    interests: [
+      'Architecture',
+      'Ramen & Izakaya',
+      'Morning Runs',
+      'Vinyl Records',
+      'Design Books',
     ],
-    galleryCaptions: [
-      '01 · Warm sun & rooftop shadows',
-      '02 · Sunset run along the river',
-      '03 · Late dinner & good company',
+    aboutDetails: {
+      'Looking for': 'Serious relationship',
+      'Work': 'Architectural Designer',
+      'Height': '5\'8" (173 cm)',
+      'Languages': 'English, Japanese',
+      'Drinking': 'Craft beer & sake',
+      'Smoking': 'Never',
+    },
+    prompts: [
+      DatingPrompt(
+        question: 'My go-to first date spot',
+        answer:
+            'A cozy corner table at a wine or cocktail bar where we can actually hear each other talk.',
+      ),
+      DatingPrompt(
+        question: 'What I geek out over',
+        answer:
+            'How natural light moves through a room at 5 PM, and finding hidden neighborhood spots.',
+      ),
     ],
+    photos: [
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80',
+        caption: '01 · Warm afternoon light',
+        fallbackGradient: [
+          Color(0xFFBE123C),
+          Color(0xFF4C0519),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+        caption: '02 · Out after an exhibition opening',
+        fallbackGradient: [
+          Color(0xFFE11D48),
+          Color(0xFF3F0D1A),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=80',
+        caption: '03 · Weekend walk downtown',
+        fallbackGradient: [
+          Color(0xFF9F1239),
+          Color(0xFF2B0712),
+          Color(0xFF09090B),
+        ],
+      ),
+    ],
+    accentGradient: [Color(0xFFE11D48), Color(0xFF4C0519), Color(0xFF09090B)],
   ),
-  AnalyticsCardData(
-    id: 'air_01',
-    kind: CardKind.airQuality,
-    titleTop: 'Air',
-    titleBottom: 'Quality',
-    value: '18',
-    unitOrSub: 'AQI',
-    location: 'New York',
-    peekColorStart: Color(0xFF65A30D),
-    peekColorEnd: Color(0xFF15803D),
-    matchName: 'Maya',
-    matchAge: 28,
-    matchTagline: 'Botanical illustrator & trail hiker',
+  DatingProfileData(
+    id: 'maya_30',
+    name: 'Maya',
+    age: 30,
+    city: 'Williamsburg, NY',
+    distanceLabel: '2 km away',
+    intention: 'Relationship & adventures',
+    compatibilityPercent: 89,
+    headline: 'Botanical illustrator · Trail hikes & farmers markets',
     bio:
-    'Fresh air mornings, quiet bookshops, and farmers markets on Sundays. Let’s trade playlists and plan a cabin weekend.',
-    interests: ['Trail Hikes', 'Botanicals', 'Indie Books', 'Matcha'],
-    galleryGradients: [
-      [Color(0xFF84CC16), Color(0xFF064E3B), Color(0xFF022C22)],
-      [Color(0xFF34D399), Color(0xFF065F46), Color(0xFF042F2E)],
-      [Color(0xFFA3E635), Color(0xFF166534), Color(0xFF052E16)],
+        'Plant nerd, indie bookshop browser, and weekend hiker. I value kindness, good banter, and building something steady with someone who loves exploring.',
+    interests: [
+      'Trail Hikes',
+      'Botanicals',
+      'Indie Bookstores',
+      'Matcha',
+      'Farmers Markets',
     ],
-    galleryCaptions: [
-      '01 · Crisp morning air in the park',
-      '02 · Sketching plants by the window',
-      '03 · Weekend greenery escape',
+    aboutDetails: {
+      'Looking for': 'Long-term relationship',
+      'Work': 'Illustrator & Printmaker',
+      'Height': '5\'5" (165 cm)',
+      'Languages': 'English, Spanish',
+      'Drinking': 'Matcha & natural wine',
+      'Smoking': 'Never',
+    },
+    prompts: [
+      DatingPrompt(
+        question: 'Best way to win me over',
+        answer:
+            'Bring me to a local bookstore, pick out a book for me, and let me pick one for you.',
+      ),
+      DatingPrompt(
+        question: 'My ideal weekend trip',
+        answer:
+            'Upstate cabin, foggy morning hike, muddy boots, and cooking a big pot of soup at night.',
+      ),
     ],
+    photos: [
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=80',
+        caption: '01 · Crisp morning air outside',
+        fallbackGradient: [
+          Color(0xFF059669),
+          Color(0xFF064E3B),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=80',
+        caption: '02 · Daylight in the studio',
+        fallbackGradient: [
+          Color(0xFF10B981),
+          Color(0xFF022C22),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80',
+        caption: '03 · Post-market coffee break',
+        fallbackGradient: [
+          Color(0xFF047857),
+          Color(0xFF062C22),
+          Color(0xFF09090B),
+        ],
+      ),
+    ],
+    accentGradient: [Color(0xFF059669), Color(0xFF064E3B), Color(0xFF09090B)],
   ),
-  AnalyticsCardData(
-    id: 'uv_01',
-    kind: CardKind.uvIndex,
-    titleTop: 'UV',
-    titleBottom: 'Index',
-    value: '04',
-    unitOrSub: 'Moderate',
-    location: 'New York',
-    peekColorStart: Color(0xFFF59E0B),
-    peekColorEnd: Color(0xFFEA580C),
-    matchName: 'Leo',
-    matchAge: 29,
-    matchTagline: 'Ceramicist & surf-curious city dweller',
+  DatingProfileData(
+    id: 'leo_31',
+    name: 'Leo',
+    age: 31,
+    city: 'Greenpoint, NY',
+    distanceLabel: '4 km away',
+    intention: 'Open to serious',
+    compatibilityPercent: 92,
+    headline: 'Ceramicist · Handmade pasta, thrift finds & jazz',
     bio:
-    'Moderate sun, creative energy, and zero rush. Into handmade tableware, thrift finds, and cooking pasta from scratch.',
-    interests: ['Ceramics', 'Cooking', 'Thrift Hunting', 'Jazz'],
-    galleryGradients: [
-      [Color(0xFFFBBF24), Color(0xFF9A3412), Color(0xFF2B0E05)],
-      [Color(0xFFF59E0B), Color(0xFF7C2D12), Color(0xFF1C0A04)],
-      [Color(0xFFFDE047), Color(0xFFB45309), Color(0xFF271204)],
+        'Spend my days shaping clay and my evenings cooking from scratch or hunting for vintage records. Looking for someone genuine, warm, and easy to talk to.',
+    interests: [
+      'Ceramics',
+      'Cooking From Scratch',
+      'Thrift Hunting',
+      'Jazz',
+      'Surfing',
     ],
-    galleryCaptions: [
-      '01 · Studio light on fresh clay',
-      '02 · Sunday sauce from scratch',
-      '03 · Vinyl & warm amber evenings',
+    aboutDetails: {
+      'Looking for': 'Open to a serious relationship',
+      'Work': 'Ceramicist & Studio Lead',
+      'Height': '6\'0" (183 cm)',
+      'Languages': 'English, Italian',
+      'Drinking': 'Red wine & espresso',
+      'Smoking': 'Never',
+    },
+    prompts: [
+      DatingPrompt(
+        question: 'What I’ll cook for you on date three',
+        answer:
+            'Fresh tagliatelle with slow-simmered pomodoro, burrata, and crusty sourdough.',
+      ),
+      DatingPrompt(
+        question: 'I’m weirdly competitive about',
+        answer:
+            'Finding the best vintage jacket in a thrift rack and trivia nights.',
+      ),
     ],
+    photos: [
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80',
+        caption: '01 · Studio break in warm light',
+        fallbackGradient: [
+          Color(0xFFD97706),
+          Color(0xFF78350F),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=80',
+        caption: '02 · Saturday afternoon in the city',
+        fallbackGradient: [
+          Color(0xFFEA580C),
+          Color(0xFF431407),
+          Color(0xFF09090B),
+        ],
+      ),
+      UserPhoto(
+        url:
+            'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
+        caption: '03 · Dressed up for dinner',
+        fallbackGradient: [
+          Color(0xFFB45309),
+          Color(0xFF271204),
+          Color(0xFF09090B),
+        ],
+      ),
+    ],
+    accentGradient: [Color(0xFFD97706), Color(0xFF78350F), Color(0xFF09090B)],
   ),
 ];
 
 /// Full live configuration model for customizing the entire card stack
 class DeckStyleConfig {
-  // Index 0 (Front Card)
   bool frontFillRemaining;
   double frontWidthFactor;
   double frontHeightFactor;
   double frontVerticalOffset;
   double frontRadius;
 
-  // Global deck spacing
   double horizontalPadding;
   double topGap;
   double bottomBarHeight;
 
-  // Index 1 (Second Card behind)
   double secondWidthFactor;
-  double secondTopOffset; // negative raises it above front card
-  double secondSlant; // radians
+  double secondTopOffset;
+  double secondSlant;
   double secondDim;
   double secondRadius;
 
-  // Index 2 (Third / Last Card behind)
   double thirdWidthFactor;
-  double thirdTopOffset; // negative raises it above front card
-  double thirdSlant; // radians
+  double thirdTopOffset;
+  double thirdSlant;
   double thirdDim;
   double thirdRadius;
 
@@ -274,42 +479,120 @@ DeckStyleConfig(
 )''';
 }
 
-class AnalyticsDeckScreen extends StatefulWidget {
-  const AnalyticsDeckScreen({super.key});
+/// Smart image helper that decodes at optimal pixel dimensions and pre-caches
+class SmartProfileImage extends StatelessWidget {
+  final String url;
+  final List<Color> fallbackGradient;
+  final int? targetWidth;
+  final int? targetHeight;
+
+  const SmartProfileImage({
+    super.key,
+    required this.url,
+    required this.fallbackGradient,
+    this.targetWidth,
+    this.targetHeight,
+  });
 
   @override
-  State<AnalyticsDeckScreen> createState() => _AnalyticsDeckScreenState();
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
+    final cacheW = targetWidth != null ? (targetWidth! * dpr).round() : null;
+    final cacheH = targetHeight != null ? (targetHeight! * dpr).round() : null;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: fallbackGradient,
+        ),
+      ),
+      child: Image.network(
+        url,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        cacheWidth: cacheW,
+        cacheHeight: cacheH,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+  }
 }
 
-class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
+class MatchDeckScreen extends StatefulWidget {
+  const MatchDeckScreen({super.key});
+
+  @override
+  State<MatchDeckScreen> createState() => _MatchDeckScreenState();
+}
+
+class _MatchDeckScreenState extends State<MatchDeckScreen>
     with SingleTickerProviderStateMixin {
-  late List<AnalyticsCardData> _cards;
+  late List<DatingProfileData> _profiles;
+  final List<DatingProfileData> _likedProfiles = [];
   final DeckStyleConfig _cfg = DeckStyleConfig();
+  final Set<String> _precachedUrls = {};
 
   Offset _dragOffset = Offset.zero;
   late AnimationController _animController;
   Animation<Offset>? _slideAnimation;
   bool _isAnimatingOut = false;
 
-  // -1.0 (left/dislike) to +1.0 (right/like)
   double _swipeProgress = 0.0;
 
   @override
   void initState() {
     super.initState();
-    _cards = List.from(_initialCards);
+    _profiles = List.from(_initialProfiles);
     _animController =
-    AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    )..addListener(() {
-      if (_slideAnimation != null) {
-        setState(() {
-          _dragOffset = _slideAnimation!.value;
-          _swipeProgress = (_dragOffset.dx / 160).clamp(-1.0, 1.0);
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 280),
+        )..addListener(() {
+          if (_slideAnimation != null) {
+            setState(() {
+              _dragOffset = _slideAnimation!.value;
+              _swipeProgress = (_dragOffset.dx / 160).clamp(-1.0, 1.0);
+            });
+          }
         });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _precacheUpcomingDeckImages();
+  }
+
+  void _precacheUpcomingDeckImages() {
+    if (!mounted || _profiles.isEmpty) return;
+    final size = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
+    final decodeW = (size.width * dpr).round();
+    final decodeH = (size.height * 0.75 * dpr).round();
+
+    for (final profile in _profiles.take(3)) {
+      if (profile.photos.isNotEmpty) {
+        final primaryUrl = profile.photos.first.url;
+        if (_precachedUrls.add(primaryUrl)) {
+          precacheImage(
+            ResizeImage(
+              NetworkImage(primaryUrl),
+              width: decodeW,
+              height: decodeH,
+            ),
+            context,
+          ).catchError((_) {});
+        }
       }
-    });
+    }
   }
 
   @override
@@ -340,7 +623,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
 
   void _springBack() {
     final simulation = SpringSimulation(
-      const SpringDescription(mass: 1, stiffness: 320, damping: 24),
+      const SpringDescription(mass: 1, stiffness: 340, damping: 25),
       0.0,
       1.0,
       0.0,
@@ -353,7 +636,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
   }
 
   Future<void> _triggerSwipe({required bool isLike}) async {
-    if (_isAnimatingOut || _cards.isEmpty) return;
+    if (_isAnimatingOut || _profiles.isEmpty) return;
     _isAnimatingOut = true;
     HapticFeedback.lightImpact();
 
@@ -363,7 +646,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
     _slideAnimation =
         Tween<Offset>(
           begin: _dragOffset,
-          end: Offset(targetX, _dragOffset.dy + 32),
+          end: Offset(targetX, _dragOffset.dy + 28),
         ).animate(
           CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
         );
@@ -373,20 +656,24 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
 
     if (!mounted) return;
     setState(() {
-      final popped = _cards.removeAt(0);
-      _cards.add(popped);
+      final popped = _profiles.removeAt(0);
+      if (isLike && !_likedProfiles.any((p) => p.id == popped.id)) {
+        _likedProfiles.add(popped);
+      }
+      _profiles.add(popped);
       _dragOffset = Offset.zero;
       _swipeProgress = 0.0;
       _slideAnimation = null;
       _isAnimatingOut = false;
     });
+    _precacheUpcomingDeckImages();
   }
 
-  void _openDetail(AnalyticsCardData card) {
+  void _openProfileDetail(DatingProfileData profile) {
     Navigator.of(context).push(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 420),
-        reverseTransitionDuration: const Duration(milliseconds: 340),
+        transitionDuration: const Duration(milliseconds: 380),
+        reverseTransitionDuration: const Duration(milliseconds: 320),
         pageBuilder: (_, animation, __) {
           final curved = CurvedAnimation(
             parent: animation,
@@ -394,9 +681,21 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
           );
           return FadeTransition(
             opacity: curved,
-            child: AnalyticsDetailScreen(
-              card: card,
+            child: UserProfileDetailScreen(
+              profile: profile,
               cardRadius: _cfg.frontRadius,
+              onLike: () {
+                Navigator.of(context).pop();
+                if (_profiles.isNotEmpty && _profiles.first.id == profile.id) {
+                  _triggerSwipe(isLike: true);
+                }
+              },
+              onPass: () {
+                Navigator.of(context).pop();
+                if (_profiles.isNotEmpty && _profiles.first.id == profile.id) {
+                  _triggerSwipe(isLike: false);
+                }
+              },
             ),
           );
         },
@@ -429,11 +728,6 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                     color: const Color(0xFF141416).withValues(alpha: 0.96),
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(28),
-                    ),
-                    border: Border(
-                      top: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.16),
-                      ),
                     ),
                   ),
                   child: Column(
@@ -518,7 +812,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                                 min: 0.65,
                                 max: 1.0,
                                 display:
-                                '${(_cfg.frontWidthFactor * 100).round()}%',
+                                    '${(_cfg.frontWidthFactor * 100).round()}%',
                                 onChanged: (v) =>
                                     update(() => _cfg.frontWidthFactor = v),
                               ),
@@ -528,7 +822,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                                 min: 0.55,
                                 max: 1.0,
                                 display:
-                                '${(_cfg.frontHeightFactor * 100).round()}%',
+                                    '${(_cfg.frontHeightFactor * 100).round()}%',
                                 onChanged: (v) =>
                                     update(() => _cfg.frontHeightFactor = v),
                               ),
@@ -539,7 +833,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -40,
                               max: 40,
                               display:
-                              '${_cfg.frontVerticalOffset.toStringAsFixed(0)} px',
+                                  '${_cfg.frontVerticalOffset.toStringAsFixed(0)} px',
                               onChanged: (v) =>
                                   update(() => _cfg.frontVerticalOffset = v),
                             ),
@@ -588,7 +882,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: 0.65,
                               max: 1.0,
                               display:
-                              '${(_cfg.secondWidthFactor * 100).round()}%',
+                                  '${(_cfg.secondWidthFactor * 100).round()}%',
                               onChanged: (v) =>
                                   update(() => _cfg.secondWidthFactor = v),
                             ),
@@ -598,7 +892,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -50,
                               max: 20,
                               display:
-                              '${_cfg.secondTopOffset.toStringAsFixed(0)} px',
+                                  '${_cfg.secondTopOffset.toStringAsFixed(0)} px',
                               onChanged: (v) =>
                                   update(() => _cfg.secondTopOffset = v),
                             ),
@@ -608,7 +902,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -0.14,
                               max: 0.14,
                               display:
-                              '${(_cfg.secondSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                                  '${(_cfg.secondSlant * 180 / math.pi).toStringAsFixed(1)}°',
                               onChanged: (v) =>
                                   update(() => _cfg.secondSlant = v),
                             ),
@@ -638,7 +932,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: 0.55,
                               max: 0.98,
                               display:
-                              '${(_cfg.thirdWidthFactor * 100).round()}%',
+                                  '${(_cfg.thirdWidthFactor * 100).round()}%',
                               onChanged: (v) =>
                                   update(() => _cfg.thirdWidthFactor = v),
                             ),
@@ -648,7 +942,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -70,
                               max: 10,
                               display:
-                              '${_cfg.thirdTopOffset.toStringAsFixed(0)} px',
+                                  '${_cfg.thirdTopOffset.toStringAsFixed(0)} px',
                               onChanged: (v) =>
                                   update(() => _cfg.thirdTopOffset = v),
                             ),
@@ -658,7 +952,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               min: -0.18,
                               max: 0.18,
                               display:
-                              '${(_cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                                  '${(_cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
                               onChanged: (v) =>
                                   update(() => _cfg.thirdSlant = v),
                             ),
@@ -696,7 +990,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
   @override
   Widget build(BuildContext context) {
     final absProgress = _swipeProgress.abs().clamp(0.0, 1.0);
-    final visibleCount = math.min(3, _cards.length);
+    final visibleCount = math.min(3, _profiles.length);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -705,17 +999,48 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
           children: [
             // Clean header without AppBar so swipes never clip under an AppBar
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 20, 18),
+              padding: const EdgeInsets.fromLTRB(24, 6, 20, 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Analytics',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: -0.6,
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Flexible(
+                          child: Text(
+                            'Discover',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                        ),
+                        if (_likedProfiles.isNotEmpty) ...[
+                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${_likedProfiles.length} liked',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   Row(
@@ -737,7 +1062,12 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                       ),
                       const SizedBox(width: 4),
                       IconButton(
-                        onPressed: () {},
+                        tooltip: 'Preview profile',
+                        onPressed: () {
+                          if (_profiles.isNotEmpty) {
+                            _openProfileDetail(_profiles.first);
+                          }
+                        },
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
                           minWidth: 40,
@@ -755,7 +1085,7 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
               ),
             ),
 
-            SizedBox(height: _cfg.topGap),
+            SizedBox(height: math.max(0.0, _cfg.topGap)),
 
             // Card Stack Deck
             Expanded(
@@ -770,151 +1100,75 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                     constraints.maxHeight * 0.032,
                   );
                   final availCardH = math.max(
-                    180.0,
+                    220.0,
                     constraints.maxHeight - bottomPad,
                   );
 
                   final frontW = _cfg.frontFillRemaining
                       ? deckW
-                      : deckW * _cfg.frontWidthFactor;
+                      : (deckW * _cfg.frontWidthFactor).clamp(160.0, deckW);
                   final frontH = _cfg.frontFillRemaining
                       ? availCardH
-                      : availCardH * _cfg.frontHeightFactor;
+                      : (availCardH * _cfg.frontHeightFactor).clamp(
+                          200.0,
+                          availCardH,
+                        );
                   final frontTop =
                       ((availCardH - frontH) / 2) + _cfg.frontVerticalOffset;
 
                   return Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: _cfg.horizontalPadding,
+                      horizontal: math.max(0.0, _cfg.horizontalPadding),
                     ),
                     child: Stack(
                       clipBehavior: Clip.none,
                       alignment: Alignment.topCenter,
-                      children: List.generate(
-                        visibleCount,
-                            (i) {
-                          final idx = visibleCount - 1 - i;
-                          final card = _cards[idx];
+                      children: List.generate(visibleCount, (i) {
+                        final idx = visibleCount - 1 - i;
+                        final profile = _profiles[idx];
 
-                          if (idx == 0) {
-                            final angle =
-                            (_dragOffset.dx / 900).clamp(-0.22, 0.22);
-                            return Positioned(
-                              key: ValueKey('deck_${card.id}'),
-                              top: frontTop,
-                              width: frontW,
-                              height: frontH,
-                              child: GestureDetector(
-                                onPanUpdate: _onPanUpdate,
-                                onPanEnd: _onPanEnd,
-                                onTap: () => _openDetail(card),
-                                child: Transform.translate(
-                                  offset: _dragOffset,
-                                  child: Transform.rotate(
-                                    angle: angle,
-                                    child: Stack(
-                                      children: [
-                                        Hero(
-                                          tag: card.id,
-                                          child: Material(
-                                            color: Colors.transparent,
-                                            child: AiOsAnalyticsCard(
-                                              data: card,
-                                              borderRadius: _cfg.frontRadius,
-                                            ),
+                        if (idx == 0) {
+                          final angle = (_dragOffset.dx / 900).clamp(
+                            -0.22,
+                            0.22,
+                          );
+                          return Positioned(
+                            key: ValueKey('deck_${profile.id}'),
+                            top: frontTop,
+                            width: frontW,
+                            height: frontH,
+                            child: GestureDetector(
+                              onPanUpdate: _onPanUpdate,
+                              onPanEnd: _onPanEnd,
+                              onTap: () => _openProfileDetail(profile),
+                              child: Transform.translate(
+                                offset: _dragOffset,
+                                child: Transform.rotate(
+                                  angle: angle,
+                                  child: Stack(
+                                    children: [
+                                      Hero(
+                                        tag: profile.id,
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: DatingHomeCard(
+                                            profile: profile,
+                                            borderRadius: _cfg.frontRadius,
+                                            isBackCard: false,
                                           ),
                                         ),
-                                        if (_swipeProgress > 0.12)
-                                          _SwipeStampBadge(
-                                            label: 'LIKE',
-                                            color: const Color(0xFF34D399),
-                                            opacity: _swipeProgress,
-                                            alignment: Alignment.topRight,
-                                          ),
-                                        if (_swipeProgress < -0.12)
-                                          _SwipeStampBadge(
-                                            label: 'NOPE',
-                                            color: const Color(0xFFFF4D67),
-                                            opacity: -_swipeProgress,
-                                            alignment: Alignment.topRight,
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-
-                          final isSecond = idx == 1;
-
-                          // Smoothly interpolate width, top, slant, dim, AND border radius
-                          final startWidth = deckW *
-                              (isSecond
-                                  ? _cfg.secondWidthFactor
-                                  : _cfg.thirdWidthFactor);
-                          final endWidth = isSecond
-                              ? frontW
-                              : deckW * _cfg.secondWidthFactor;
-                          final cardWidth = startWidth +
-                              ((endWidth - startWidth) * absProgress);
-
-                          final startTop = frontTop +
-                              (isSecond
-                                  ? _cfg.secondTopOffset
-                                  : _cfg.thirdTopOffset);
-                          final endTop = isSecond
-                              ? frontTop
-                              : frontTop + _cfg.secondTopOffset;
-                          final topOffset =
-                              startTop + ((endTop - startTop) * absProgress);
-
-                          final startSlant =
-                          isSecond ? _cfg.secondSlant : _cfg.thirdSlant;
-                          final endSlant = isSecond ? 0.0 : _cfg.secondSlant;
-                          final slant =
-                              startSlant + ((endSlant - startSlant) * absProgress);
-
-                          final startDim =
-                          isSecond ? _cfg.secondDim : _cfg.thirdDim;
-                          final endDim = isSecond ? 0.0 : _cfg.secondDim;
-                          final dimAlpha =
-                          (startDim + ((endDim - startDim) * absProgress))
-                              .clamp(0.0, 0.9);
-
-                          final startRadius =
-                          isSecond ? _cfg.secondRadius : _cfg.thirdRadius;
-                          final endRadius =
-                          isSecond ? _cfg.frontRadius : _cfg.secondRadius;
-                          final radius = startRadius +
-                              ((endRadius - startRadius) * absProgress);
-
-                          // Pure dimming overlay on solid black base (no Opacity widget)
-                          return Positioned(
-                            key: ValueKey('deck_${card.id}'),
-                            top: topOffset,
-                            width: cardWidth,
-                            height: frontH,
-                            child: Transform.rotate(
-                              angle: slant,
-                              alignment: Alignment.topCenter,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(radius),
-                                child: ColoredBox(
-                                  color: Colors.black,
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      AiOsAnalyticsCard(
-                                        data: card,
-                                        borderRadius: radius,
                                       ),
-                                      if (dimAlpha > 0.001)
-                                        IgnorePointer(
-                                          child: ColoredBox(
-                                            color: Colors.black
-                                                .withValues(alpha: dimAlpha),
-                                          ),
+                                      if (_swipeProgress > 0.12)
+                                        _SwipeStampBadge(
+                                          label: 'LIKE',
+                                          color: const Color(0xFF34D399),
+                                          opacity: _swipeProgress,
+                                        ),
+                                      if (_swipeProgress < -0.12)
+                                        _SwipeStampBadge(
+                                          label: 'PASS',
+                                          color: const Color(0xFFFF4D67),
+                                          opacity: -_swipeProgress,
                                         ),
                                     ],
                                   ),
@@ -922,17 +1176,107 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                               ),
                             ),
                           );
-                        },
-                      ),
+                        }
+
+                        final isSecond = idx == 1;
+
+                        final startWidth =
+                            deckW *
+                            (isSecond
+                                ? _cfg.secondWidthFactor
+                                : _cfg.thirdWidthFactor);
+                        final endWidth = isSecond
+                            ? frontW
+                            : deckW * _cfg.secondWidthFactor;
+                        final cardWidth =
+                            (startWidth +
+                                    ((endWidth - startWidth) * absProgress))
+                                .clamp(120.0, deckW);
+
+                        final startTop =
+                            frontTop +
+                            (isSecond
+                                ? _cfg.secondTopOffset
+                                : _cfg.thirdTopOffset);
+                        final endTop = isSecond
+                            ? frontTop
+                            : frontTop + _cfg.secondTopOffset;
+                        final topOffset =
+                            startTop + ((endTop - startTop) * absProgress);
+
+                        final startSlant = isSecond
+                            ? _cfg.secondSlant
+                            : _cfg.thirdSlant;
+                        final endSlant = isSecond ? 0.0 : _cfg.secondSlant;
+                        final slant =
+                            startSlant +
+                            ((endSlant - startSlant) * absProgress);
+
+                        final startDim = isSecond
+                            ? _cfg.secondDim
+                            : _cfg.thirdDim;
+                        final endDim = isSecond ? 0.0 : _cfg.secondDim;
+                        final dimAlpha =
+                            (startDim + ((endDim - startDim) * absProgress))
+                                .clamp(0.0, 0.9);
+
+                        final startRadius = isSecond
+                            ? _cfg.secondRadius
+                            : _cfg.thirdRadius;
+                        final endRadius = isSecond
+                            ? _cfg.frontRadius
+                            : _cfg.secondRadius;
+                        final radius = math.max(
+                          0.0,
+                          startRadius +
+                              ((endRadius - startRadius) * absProgress),
+                        );
+
+                        // Pure dimming overlay on solid black base (no Opacity widget, no borders)
+                        return Positioned(
+                          key: ValueKey('deck_${profile.id}'),
+                          top: topOffset,
+                          width: cardWidth,
+                          height: frontH,
+                          child: Transform.rotate(
+                            angle: slant,
+                            alignment: Alignment.topCenter,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(radius),
+                              child: ColoredBox(
+                                color: Colors.black,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    DatingHomeCard(
+                                      profile: profile,
+                                      borderRadius: radius,
+                                      isBackCard: true,
+                                    ),
+                                    if (dimAlpha > 0.001)
+                                      IgnorePointer(
+                                        child: ColoredBox(
+                                          color: Colors.black.withValues(
+                                            alpha: dimAlpha,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                   );
                 },
               ),
             ),
 
-            // Bottom Action Bar (X Button, Curved Tick Dial, + Button)
+            // Bottom Action Bar (Pass Button, Curved Tick Dial, Like Button)
             SizedBox(
-              height: _cfg.bottomBarHeight,
+              height: math.max(64.0, _cfg.bottomBarHeight),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(
@@ -943,7 +1287,6 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                       icon: Icons.close_rounded,
                       backgroundColor: const Color(0xFF1C1C1E),
                       iconColor: Colors.white,
-                      borderColor: Colors.white.withValues(alpha: 0.14),
                       scale: _swipeProgress < 0
                           ? 1.0 + (-_swipeProgress * 0.16)
                           : 1.0,
@@ -960,10 +1303,9 @@ class _AnalyticsDeckScreenState extends State<AnalyticsDeckScreen>
                       ),
                     ),
                     _CircleActionButton(
-                      icon: Icons.add_rounded,
+                      icon: Icons.favorite_rounded,
                       backgroundColor: Colors.white,
                       iconColor: Colors.black,
-                      borderColor: Colors.white,
                       scale: _swipeProgress > 0
                           ? 1.0 + (_swipeProgress * 0.16)
                           : 1.0,
@@ -1026,6 +1368,7 @@ class _TuningSlider extends StatelessWidget {
           width: 110,
           child: Text(
             label,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 13, color: Colors.white),
           ),
         ),
@@ -1045,10 +1388,12 @@ class _TuningSlider extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 52,
+          width: 56,
           child: Text(
             display,
             textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 12,
               fontFeatures: const [FontFeature.tabularFigures()],
@@ -1065,30 +1410,27 @@ class _SwipeStampBadge extends StatelessWidget {
   final String label;
   final Color color;
   final double opacity;
-  final Alignment alignment;
 
   const _SwipeStampBadge({
     required this.label,
     required this.color,
     required this.opacity,
-    required this.alignment,
   });
 
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
       child: Align(
-        alignment: alignment,
+        alignment: Alignment.topRight,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(22),
           child: Opacity(
             opacity: opacity.clamp(0.0, 1.0),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.45),
+                color: Colors.black.withValues(alpha: 0.55),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color, width: 1.5),
               ),
               child: Text(
                 label,
@@ -1111,7 +1453,6 @@ class _CircleActionButton extends StatelessWidget {
   final IconData icon;
   final Color backgroundColor;
   final Color iconColor;
-  final Color borderColor;
   final double scale;
   final VoidCallback onTap;
 
@@ -1119,7 +1460,6 @@ class _CircleActionButton extends StatelessWidget {
     required this.icon,
     required this.backgroundColor,
     required this.iconColor,
-    required this.borderColor,
     required this.scale,
     required this.onTap,
   });
@@ -1130,9 +1470,7 @@ class _CircleActionButton extends StatelessWidget {
       scale: scale,
       child: Material(
         color: backgroundColor,
-        shape: CircleBorder(
-          side: BorderSide(color: borderColor, width: 1.0),
-        ),
+        shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
@@ -1147,405 +1485,304 @@ class _CircleActionButton extends StatelessWidget {
   }
 }
 
-/// Main visual card matching the exact Ai OS Version 2.0 aesthetic & responsive sizing
-class AiOsAnalyticsCard extends StatelessWidget {
-  final AnalyticsCardData data;
+/// Home deck card: single primary photo per card, photo-count indicator,
+/// intention, bio, prompt, and interests—no Tinder bars or borderlines.
+class DatingHomeCard extends StatelessWidget {
+  final DatingProfileData profile;
   final double borderRadius;
+  final bool isBackCard;
 
-  const AiOsAnalyticsCard({
+  const DatingHomeCard({
     super.key,
-    required this.data,
+    required this.profile,
     this.borderRadius = 36.0,
+    this.isBackCard = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final photo = profile.photos.isNotEmpty ? profile.photos.first : null;
+    final photoCount = profile.photos.length;
+    final prompt = profile.prompts.isNotEmpty ? profile.prompts.first : null;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.18),
-            width: 1.0,
-          ),
-          gradient: _cardGradient(data.kind),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0.0, -0.08),
-                    radius: 0.85,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.72),
-                      Colors.black.withValues(alpha: 0.25),
-                      Colors.transparent,
-                    ],
+      child: ColoredBox(
+        color: Colors.black,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth.isFinite
+                ? constraints.maxWidth
+                : 360.0;
+            final h = constraints.maxHeight.isFinite
+                ? constraints.maxHeight
+                : 540.0;
+            final compact = isBackCard || h < 340 || w < 240;
+            final hPad = (w * 0.06).clamp(10.0, 22.0);
+            final vPad = (h * 0.035).clamp(10.0, 22.0);
+
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                SmartProfileImage(
+                  url: photo?.url ?? '',
+                  fallbackGradient:
+                      photo?.fallbackGradient ?? profile.accentGradient,
+                  targetWidth: w.round(),
+                  targetHeight: h.round(),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.45),
+                        Colors.black.withValues(alpha: 0.06),
+                        Colors.black.withValues(alpha: 0.68),
+                        Colors.black.withValues(alpha: 0.94),
+                      ],
+                      stops: const [0.0, 0.36, 0.62, 1.0],
+                    ),
                   ),
                 ),
-              ),
-            ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final hPad = (constraints.maxWidth * 0.062).clamp(14.0, 24.0);
-                final vPad = (constraints.maxHeight * 0.036).clamp(12.0, 24.0);
-
-                return Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(hPad, vPad, hPad, vPad),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        data.titleTop,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          height: 1.15,
-                        ),
+                      // Top row: Intention + Photo Count indicator
+                      Row(
+                        children: [
+                          if (!compact)
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.55),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  profile.intention,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (!compact) const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.58),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.photo_library_outlined,
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '$photoCount ${photoCount == 1 ? 'photo' : 'photos'}',
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.fade,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
+
+                      const Spacer(),
+
+                      // Name, age, location & details
                       Text(
-                        data.titleBottom,
+                        '${profile.name}, ${profile.age}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white.withValues(alpha: 0.60),
-                          height: 1.15,
+                          fontSize: compact ? 18 : 28,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.5,
+                          height: 1.1,
                         ),
                       ),
-                      const Spacer(),
-                      if (data.kind == CardKind.wind)
-                        _WindCardBody(data: data)
-                      else
-                        _WeatherCardBody(data: data),
-                      const Spacer(),
-                      if (data.kind == CardKind.wind)
-                        _WindFooter()
-                      else
-                        _WeatherFooter(),
+
+                      if (!compact) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 13,
+                              color: Colors.white.withValues(alpha: 0.72),
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${profile.city} · ${profile.distanceLabel}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withValues(alpha: 0.78),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          profile.bio,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: Colors.white.withValues(alpha: 0.90),
+                          ),
+                        ),
+                        if (prompt != null && h > 420) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  prompt.question,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white.withValues(alpha: 0.62),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  prompt.answer,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: profile.interests.take(3).map((tag) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                tag,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
                     ],
                   ),
-                );
-              },
-            ),
-          ],
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
-
-  Gradient _cardGradient(CardKind kind) {
-    switch (kind) {
-      case CardKind.wind:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFB4C6FC),
-            Color(0xFF0047FF),
-            Color(0xFF061036),
-            Color(0xFF285CFF),
-          ],
-          stops: [0.0, 0.35, 0.72, 1.0],
-        );
-      case CardKind.weather:
-        return const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFFF2A3B),
-            Color(0xFF7D0A2E),
-            Color(0xFF2A0518),
-            Color(0xFFD91B5C),
-          ],
-          stops: [0.0, 0.32, 0.70, 1.0],
-        );
-      case CardKind.airQuality:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF84CC16),
-            Color(0xFF064E3B),
-            Color(0xFF022C22),
-            Color(0xFF10B981),
-          ],
-        );
-      case CardKind.uvIndex:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFFBBF24),
-            Color(0xFF9A3412),
-            Color(0xFF2B0E05),
-            Color(0xFFEA580C),
-          ],
-        );
-    }
-  }
 }
 
-class _WindCardBody extends StatelessWidget {
-  final AnalyticsCardData data;
-  const _WindCardBody({required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final availH =
-        constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
-        final compassSize = (availH * 0.56).clamp(96.0, 200.0);
-        final dotHeight = (availH * 0.15).clamp(32.0, 52.0);
-        final gap = (availH * 0.06).clamp(6.0, 24.0);
-
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                data.unitOrSub,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white.withValues(alpha: 0.65),
-                  letterSpacing: 1.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              SizedBox(
-                height: dotHeight,
-                width: dotHeight * 1.85,
-                child: CustomPaint(
-                  painter: _DotMatrixPainter(text: data.value),
-                ),
-              ),
-              SizedBox(height: gap),
-              SizedBox(
-                width: compassSize + 24,
-                height: compassSize + 24,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    CustomPaint(
-                      size: Size(compassSize, compassSize),
-                      painter: _WindCompassPainter(),
-                    ),
-                    Positioned(top: 0, child: Text('N', style: _dirStyle)),
-                    Positioned(bottom: 0, child: Text('S', style: _dirStyle)),
-                    Positioned(left: 0, child: Text('W', style: _dirStyle)),
-                    Positioned(right: 0, child: Text('E', style: _dirStyle)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  TextStyle get _dirStyle => TextStyle(
-    fontSize: 11,
-    fontWeight: FontWeight.w600,
-    color: Colors.white.withValues(alpha: 0.65),
-  );
-}
-
-class _WeatherCardBody extends StatelessWidget {
-  final AnalyticsCardData data;
-  const _WeatherCardBody({required this.data});
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final availH =
-        constraints.maxHeight.isFinite ? constraints.maxHeight : 320.0;
-        final dotHeight = (availH * 0.18).clamp(36.0, 64.0);
-        final arcHeight = (availH * 0.24).clamp(48.0, 90.0);
-        final midGap = (availH * 0.04).clamp(6.0, 18.0);
-        final arcGap = (availH * 0.09).clamp(12.0, 42.0);
-
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    height: dotHeight,
-                    width: dotHeight * 1.84,
-                    child: CustomPaint(
-                      painter: _DotMatrixPainter(text: data.value),
-                    ),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 2, left: 2),
-                    width: 12,
-                    height: 15,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(7),
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: midGap),
-              Text(
-                data.unitOrSub,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                data.location,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.68),
-                ),
-              ),
-              SizedBox(height: arcGap),
-              SizedBox(
-                width: 220,
-                height: arcHeight,
-                child: CustomPaint(
-                  painter: _SunArcPainter(),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _WindFooter extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 44,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: _DottedWavePainter(),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('01:30', style: _timeStyle),
-            Text('06:30', style: _timeStyle),
-            Text('11:30', style: _timeStyle),
-          ],
-        ),
-      ],
-    );
-  }
-
-  TextStyle get _timeStyle => TextStyle(
-    fontSize: 11,
-    color: Colors.white.withValues(alpha: 0.65),
-    fontWeight: FontWeight.w500,
-  );
-}
-
-class _WeatherFooter extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              '6:14',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            Text(
-              'Sunrise',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.65),
-              ),
-            ),
-          ],
-        ),
-        Column(
-          children: [
-            const Icon(Icons.wb_sunny_outlined, color: Colors.white, size: 18),
-            const SizedBox(height: 2),
-            Text(
-              'Good Sun',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.85),
-              ),
-            ),
-          ],
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            const Text(
-              '17:21',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            Text(
-              'Sunset',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.65),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Scrollable dating profile screen opened with Hero transition when tapping a card
-class AnalyticsDetailScreen extends StatelessWidget {
-  final AnalyticsCardData card;
+/// Full user profile screen reached via Hero transition; includes full multi-photo
+/// viewer, bio, intention, about details, prompts, and interests.
+class UserProfileDetailScreen extends StatefulWidget {
+  final DatingProfileData profile;
   final double cardRadius;
+  final VoidCallback? onLike;
+  final VoidCallback? onPass;
 
-  const AnalyticsDetailScreen({
+  const UserProfileDetailScreen({
     super.key,
-    required this.card,
+    required this.profile,
     this.cardRadius = 36.0,
+    this.onLike,
+    this.onPass,
   });
 
   @override
+  State<UserProfileDetailScreen> createState() =>
+      _UserProfileDetailScreenState();
+}
+
+class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
+  int _photoIndex = 0;
+
+  void _selectPhoto(int index) {
+    if (widget.profile.photos.isEmpty) return;
+    setState(() {
+      _photoIndex = index.clamp(0, widget.profile.photos.length - 1);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final screenH = MediaQuery.of(context).size.height;
-    final heroCardHeight = (screenH * 0.56).clamp(320.0, 480.0);
+    final p = widget.profile;
+    final screenH = MediaQuery.sizeOf(context).height;
+    final heroHeight = (screenH * 0.52).clamp(300.0, 450.0);
+    final activePhoto = p.photos.isNotEmpty
+        ? p.photos[_photoIndex.clamp(0, p.photos.length - 1)]
+        : null;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -1562,7 +1799,7 @@ class AnalyticsDetailScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          '${card.matchName}, ${card.matchAge}',
+          '${p.name}, ${p.age}',
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 20,
@@ -1575,9 +1812,9 @@ class AnalyticsDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.only(right: 16),
             child: Chip(
               backgroundColor: const Color(0xFF1C1C1E),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+              side: BorderSide.none,
               label: Text(
-                '${card.titleTop} · ${card.value}',
+                '${p.compatibilityPercent}% Match',
                 style: const TextStyle(fontSize: 12, color: Colors.white),
               ),
             ),
@@ -1588,168 +1825,332 @@ class AnalyticsDetailScreen extends StatelessWidget {
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                // Hero Photo Card
                 Hero(
-                  tag: card.id,
+                  tag: p.id,
                   child: Material(
                     color: Colors.transparent,
-                    child: SizedBox(
-                      height: heroCardHeight,
-                      child: AiOsAnalyticsCard(
-                        data: card,
-                        borderRadius: cardRadius,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(widget.cardRadius),
+                      child: SizedBox(
+                        height: heroHeight,
+                        width: double.infinity,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            SmartProfileImage(
+                              url: activePhoto?.url ?? '',
+                              fallbackGradient:
+                                  activePhoto?.fallbackGradient ??
+                                  p.accentGradient,
+                            ),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.black.withValues(alpha: 0.78),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              left: 20,
+                              right: 20,
+                              bottom: 18,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${p.name}, ${p.age}',
+                                    style: const TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  if (activePhoto != null) ...[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      activePhoto.caption,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.85,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+
+                const SizedBox(height: 14),
+
+                // Interactive Photo Switcher Strip
+                if (p.photos.isNotEmpty)
+                  SizedBox(
+                    height: 78,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: p.photos.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (context, index) {
+                        final photo = p.photos[index];
+                        final isSelected = index == _photoIndex;
+                        return GestureDetector(
+                          onTap: () => _selectPhoto(index),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            width: 64,
+                            padding: EdgeInsets.all(isSelected ? 2 : 0),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(17),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(15),
+                              child: SmartProfileImage(
+                                url: photo.url,
+                                fallbackGradient: photo.fallbackGradient,
+                                targetWidth: 96,
+                                targetHeight: 116,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                const SizedBox(height: 18),
+
+                // Intention & Bio
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: const Color(0xFF111113),
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.12),
-                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Expanded(
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
                             child: Text(
-                              '${card.matchName}, ${card.matchAge}',
-                              overflow: TextOverflow.ellipsis,
+                              p.intention,
                               style: const TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
                                 color: Colors.white,
-                                letterSpacing: -0.5,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 16,
-                            color: Colors.white.withValues(alpha: 0.65),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            card.location,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white.withValues(alpha: 0.65),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '${p.city} · ${p.distanceLabel}',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.white.withValues(alpha: 0.75),
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 12),
                       Text(
-                        card.matchTagline,
+                        p.headline,
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.white.withValues(alpha: 0.72),
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.78),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       Text(
-                        card.bio,
+                        p.bio,
                         style: const TextStyle(
                           fontSize: 15,
                           height: 1.5,
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 18),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // About Details
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF111113),
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ABOUT ${p.name.toUpperCase()}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
+                          color: Colors.white.withValues(alpha: 0.55),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      ...p.aboutDetails.entries.map((entry) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 112,
+                                child: Text(
+                                  entry.key,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.white.withValues(alpha: 0.58),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  entry.value,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Interests
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF111113),
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'INTERESTS',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
+                          color: Colors.white.withValues(alpha: 0.55),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: card.interests
+                        children: p.interests
                             .map(
                               (tag) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 13,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  tag,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              tag,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        )
+                            )
                             .toList(),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    'Moments & Gallery',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...List.generate(card.galleryGradients.length, (index) {
-                  final colors = card.galleryGradients[index];
-                  final caption = card.galleryCaptions[index];
+
+                const SizedBox(height: 16),
+
+                // Prompts
+                ...p.prompts.map((prompt) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Container(
-                      height: 200,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
-                        ),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: colors,
-                        ),
-                      ),
                       padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF111113),
+                        borderRadius: BorderRadius.circular(28),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
+                          Text(
+                            prompt.question.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.9,
+                              color: Colors.white.withValues(alpha: 0.55),
                             ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.55),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              caption,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            prompt.answer,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              height: 1.45,
+                              color: Colors.white,
                             ),
                           ),
                         ],
@@ -1762,13 +2163,50 @@ class AnalyticsDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1C1C1E),
+                    foregroundColor: Colors.white,
+                    side: BorderSide.none,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  onPressed: widget.onPass ?? () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text('Pass'),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  onPressed: widget.onLike ?? () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.favorite_rounded, size: 20),
+                  label: const Text('Like'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
-
-// =============================================================================
-// CUSTOM PAINTERS
-// =============================================================================
 
 class _CurvedTickDialPainter extends CustomPainter {
   final double progress;
@@ -1811,185 +2249,10 @@ class _CurvedTickDialPainter extends CustomPainter {
       center.dy + dotRadius * math.sin(dotAngle),
     );
 
-    canvas.drawCircle(
-      dotPos,
-      3.4,
-      Paint()..color = const Color(0xFFFACC15),
-    );
+    canvas.drawCircle(dotPos, 3.4, Paint()..color = const Color(0xFFFACC15));
   }
 
   @override
   bool shouldRepaint(covariant _CurvedTickDialPainter oldDelegate) =>
       oldDelegate.progress != progress;
-}
-
-class _WindCompassPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    final sweepPaint = Paint()
-      ..shader = const SweepGradient(
-        startAngle: 0.0,
-        endAngle: math.pi * 2,
-        colors: [
-          Color(0xFF0A1428),
-          Color(0xFF1D3B62),
-          Color(0xFF5D7A96),
-          Color(0xFFEAF3FF),
-          Color(0xFF0A1428),
-        ],
-        stops: [0.0, 0.28, 0.55, 0.88, 1.0],
-      ).createShader(rect);
-
-    canvas.drawCircle(center, radius, sweepPaint);
-
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = Colors.white.withValues(alpha: 0.25),
-    );
-
-    canvas.drawLine(
-      center,
-      Offset(center.dx + radius, center.dy),
-      Paint()
-        ..color = Colors.white
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _SunArcPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final baseY = size.height * 0.72;
-    final path = Path()
-      ..moveTo(0, baseY)
-      ..quadraticBezierTo(size.width * 0.2, baseY, size.width * 0.3, baseY - 26)
-      ..quadraticBezierTo(size.width * 0.5, 4, size.width * 0.7, baseY - 26)
-      ..quadraticBezierTo(size.width * 0.8, baseY, size.width, baseY);
-
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = Colors.white.withValues(alpha: 0.82),
-    );
-
-    canvas.drawLine(
-      Offset(0, baseY),
-      Offset(size.width, baseY),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.16)
-        ..strokeWidth = 1.0,
-    );
-
-    final sunPos = Offset(size.width * 0.56, math.min(22.0, size.height * 0.28));
-    canvas.drawCircle(sunPos, 6.5, Paint()..color = Colors.white);
-    canvas.drawCircle(
-      sunPos,
-      11.5,
-      Paint()..color = Colors.white.withValues(alpha: 0.25),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _DottedWavePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const dotCount = 26;
-    for (int i = 0; i < dotCount; i++) {
-      final t = i / (dotCount - 1);
-      final x = t * size.width;
-      final y = size.height * 0.6 +
-          math.sin(t * math.pi * 1.4) * (size.height * 0.28);
-      final alpha = i == 22 ? 1.0 : 0.45;
-      canvas.drawCircle(
-        Offset(x, y),
-        1.4,
-        Paint()..color = Colors.white.withValues(alpha: alpha),
-      );
-    }
-
-    final markerX = size.width * 0.85;
-    canvas.drawLine(
-      Offset(markerX, 8),
-      Offset(markerX, size.height - 6),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.45)
-        ..strokeWidth = 1.2,
-    );
-    canvas.drawCircle(Offset(markerX, 8), 2.5, Paint()..color = Colors.white);
-    canvas.drawCircle(
-      Offset(markerX, size.height - 6),
-      2.5,
-      Paint()..color = Colors.white,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// 5x7 LED dot-matrix digit renderer matching the Ai OS typography
-class _DotMatrixPainter extends CustomPainter {
-  final String text;
-  _DotMatrixPainter({required this.text});
-
-  static const Map<String, List<String>> _glyphs = {
-    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
-    '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
-    '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
-    '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
-    '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
-    '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
-    '6': ['01110', '10000', '11110', '10001', '10001', '10001', '01110'],
-    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
-    '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
-    '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
-  };
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final chars = text.split('');
-    final totalCols = chars.length * 5 + (chars.length - 1) * 2;
-    final cellW = size.width / totalCols;
-    final cellH = size.height / 7;
-    final dotR = math.min(cellW, cellH) * 0.36;
-
-    final paint = Paint()..color = Colors.white;
-    int colOffset = 0;
-
-    for (final ch in chars) {
-      final grid = _glyphs[ch] ?? _glyphs['0']!;
-      for (int r = 0; r < 7; r++) {
-        for (int c = 0; c < 5; c++) {
-          if (grid[r][c] == '1') {
-            final cx = (colOffset + c + 0.5) * cellW;
-            final cy = (r + 0.5) * cellH;
-            canvas.drawCircle(Offset(cx, cy), dotR, paint);
-          }
-        }
-      }
-      colOffset += 7;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DotMatrixPainter oldDelegate) =>
-      oldDelegate.text != text;
 }
