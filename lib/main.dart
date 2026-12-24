@@ -7,8 +7,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'safespace_brand.dart';
+import 'safespace_theme.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -22,7 +23,6 @@ Future<void> main() async {
     for (final profile in _deckFromStart()) profile.photos.first.url,
     _signedInUser.photos.first.url,
   ]);
-  await loadBrandFont();
   runApp(const SafeSpaceDeckApp());
 }
 
@@ -49,12 +49,7 @@ class _SafeSpaceDeckAppState extends State<SafeSpaceDeckApp> {
       child: MaterialApp(
         title: 'SafeSpace',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: Colors.black,
-          fontFamily: brandFont,
-          fontFamilyFallback: brandFontFallback,
-        ),
+        theme: AppTheme.dark,
         // Large system text still grows, but not enough to break the cards.
         builder: (context, child) => MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.2,
@@ -927,23 +922,23 @@ class DeckStyleConfig {
     this.frontWidthFactor = 1.0,
     this.frontHeightFactor = 1.0,
     this.frontVerticalOffset = 0.0,
-    this.frontRadius = 25.0,
+    this.frontRadius = AppRadius.card,
 
-    this.horizontalPadding = 15.0,
+    this.horizontalPadding = AppSizes.cardSide,
     this.topGap = 3.0,
-    this.bottomBarHeight = 32.0,
+    this.bottomBarHeight = AppSizes.tabBar,
 
     this.secondWidthFactor = 0.854,
     this.secondTopOffset = -18.6,
     this.secondSlant = 0.061,
     this.secondDim = 0.44,
-    this.secondRadius = 25.0,
+    this.secondRadius = AppRadius.card,
 
     this.thirdWidthFactor = 0.685,
     this.thirdTopOffset = -35.7,
     this.thirdSlant = -0.0105,
     this.thirdDim = 0.70,
-    this.thirdRadius = 25.0,
+    this.thirdRadius = AppRadius.card,
   });
 
   void reset() {
@@ -951,23 +946,23 @@ class DeckStyleConfig {
     frontWidthFactor = 1.0;
     frontHeightFactor = 1.0;
     frontVerticalOffset = 0.0;
-    frontRadius = 25.0;
+    frontRadius = AppRadius.card;
 
-    horizontalPadding = 15.0;
+    horizontalPadding = AppSizes.cardSide;
     topGap = 3.0;
-    bottomBarHeight = 32.0;
+    bottomBarHeight = AppSizes.tabBar;
 
     secondWidthFactor = 0.854;
     secondTopOffset = -18.6;
     secondSlant = 0.061;
     secondDim = 0.44;
-    secondRadius = 25.0;
+    secondRadius = AppRadius.card;
 
     thirdWidthFactor = 0.685;
     thirdTopOffset = -35.7;
     thirdSlant = -0.0105;
     thirdDim = 0.70;
-    thirdRadius = 25.0;
+    thirdRadius = AppRadius.card;
   }
 
   String toDartSnippet() =>
@@ -1481,10 +1476,6 @@ class SmartProfileImage extends StatelessWidget {
 // Shell: four tabs, one floating bottom bar
 // ---------------------------------------------------------------------------
 
-const Color _mint = Color(0xFF6DE5B5);
-const Color _pink = Color(0xFFFF2255);
-const Color _surface = Color(0xFF141416);
-
 class SafeSpaceShell extends StatefulWidget {
   const SafeSpaceShell({super.key});
 
@@ -1528,7 +1519,7 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
         if (!didPop) store.goTo(HomeTab.marriage);
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.grey,
         // The home card runs down behind the tab icons. Other pages stop above.
         extendBody: true,
         body: SafeArea(
@@ -1555,7 +1546,7 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
 }
 
 /// Space from the centre line of the tab icons to the top of their touch area.
-const double _tabReach = 24;
+const double _tabReach = AppSizes.tabTouch / 2;
 
 /// The icons at the bottom. They have no bar of their own: on the home page the
 /// card ends on their centre line, melted away by the background blur.
@@ -1576,27 +1567,28 @@ class _BottomTabs extends StatelessWidget {
       required bool selected,
       required VoidCallback onTap,
       int badge = 0,
-    }) => _DockIconButton(
-      shape: shape,
-      label: label,
-      selected: selected,
-      // The home page stays clean, as in the design.
-      badgeCount: onHome ? 0 : badge,
-      centreLine: centreLine,
-      overPhoto: onHome,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
+    }) => Expanded(
+      child: _DockIconButton(
+        shape: shape,
+        label: label,
+        selected: selected,
+        // The home page stays clean, as in the design.
+        badgeCount: onHome ? 0 : badge,
+        centreLine: centreLine,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+      ),
     );
 
     return SizedBox(
       height: centreLine + _tabReach,
-      child: LayoutBuilder(
-        builder: (_, constraints) {
-          // Centres measured on the 393-wide design.
-          const centres = [79.5, 140.5, 196.5, 259.3, 311.3];
-          final items = [
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.pagePadding),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             item(
               shape: starShape,
               label: 'Liked you',
@@ -1629,20 +1621,8 @@ class _BottomTabs extends StatelessWidget {
               badge: store.unreadMessages,
               onTap: () => store.goTo(HomeTab.chats),
             ),
-          ];
-          return Stack(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Positioned(
-                  left: centres[i] / 393 * constraints.maxWidth - 26,
-                  width: 52,
-                  top: 0,
-                  bottom: 0,
-                  child: items[i],
-                ),
-            ],
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -1651,7 +1631,10 @@ class _BottomTabs extends StatelessWidget {
 /// Top bar shared by all pages. The photo on the left opens the profile, and
 /// the bookmark on the right opens the user's picks.
 class SafeSpaceTopBar extends StatelessWidget {
-  static const double height = 38;
+  static const double height = AppSizes.topBar;
+
+  /// Touch area at each end.
+  static const double _side = 80;
 
   final Widget title;
   final VoidCallback? onPicks;
@@ -1667,18 +1650,15 @@ class SafeSpaceTopBar extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            left: 72,
-            right: 72,
-            child: Align(
-              alignment: const Alignment(0, -0.3),
-              child: title,
-            ),
+            left: _side,
+            right: _side,
+            child: Center(child: title),
           ),
           Positioned(
             left: 0,
             top: 0,
             bottom: 0,
-            width: 68,
+            width: _side,
             child: Semantics(
               button: true,
               label: 'My profile',
@@ -1690,19 +1670,12 @@ class SafeSpaceTopBar extends StatelessWidget {
                   ),
                 ),
                 child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    margin: const EdgeInsets.only(left: 20, top: 3),
-                    padding: const EdgeInsets.all(1),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF333333),
-                      shape: BoxShape.circle,
-                    ),
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: AppSizes.pagePadding),
                     child: _RoundPhoto(
                       photo: _signedInUser.photos.first,
-                      size: 28,
+                      size: AppSizes.topAvatar,
                     ),
                   ),
                 ),
@@ -1713,7 +1686,7 @@ class SafeSpaceTopBar extends StatelessWidget {
             right: 0,
             top: 0,
             bottom: 0,
-            width: 68,
+            width: _side,
             child: _PicksBookmark(
               count: store.picks.length,
               onTap: onPicks ?? () => store.openLikes(picks: true),
@@ -1747,36 +1720,30 @@ class _PicksBookmark extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             const Positioned(
-              right: 27,
-              top: 15,
+              right: AppSizes.pagePadding,
+              top: (AppSizes.topBar - AppSizes.bookmark) / 2 + 4,
               child: CustomPaint(
-                size: Size(15, 16),
+                size: Size.square(AppSizes.bookmark),
                 painter: _BookmarkPainter(),
               ),
             ),
             Positioned(
-              right: 28.5,
-              top: 5.5,
+              right: AppSizes.pagePadding + AppSizes.bookmark * 0.46,
+              top: (AppSizes.topBar - AppSizes.bookmark) / 2 - 4,
               child: Container(
-                height: 17,
+                height: 20,
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF2255),
+                  color: AppColors.pink,
                   // The black edge cuts the badge out of the bookmark.
-                  border: Border.all(color: Colors.black, width: 1.5),
-                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: AppColors.background, width: 1.5),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   '$count/${math.max(_places, count)}',
                   textScaler: TextScaler.noScaling,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                    color: Colors.white,
-                  ),
+                  style: AppText.badge.copyWith(height: 1),
                 ),
               ),
             ),
@@ -1792,6 +1759,10 @@ class _BookmarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Drawn on a 15 by 16 grid, centred and scaled to the size given.
+    final scale = size.height / 16;
+    canvas.translate((size.width - 15 * scale) / 2, 0);
+    canvas.scale(scale);
     const corner = Radius.circular(2.5);
     canvas.drawPath(
       Path()
@@ -1807,7 +1778,7 @@ class _BookmarkPainter extends CustomPainter {
       Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
+        ..strokeWidth = 1.3
         ..strokeJoin = StrokeJoin.round,
     );
   }
@@ -1873,12 +1844,12 @@ class _GlassEdgePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(0.35);
+    final rect = (Offset.zero & size).deflate(0.5);
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, Radius.circular(radius)),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.7
+        ..strokeWidth = 1
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1950,7 +1921,7 @@ class _CollapsingTabPageState extends State<_CollapsingTabPage>
 }
 
 class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
-  static const double _barHeight = 50;
+  static const double _barHeight = AppSizes.topBar;
 
   final TickerProvider tickers;
   final String title;
@@ -2060,12 +2031,7 @@ class _TabTitle extends StatelessWidget {
     return Text(
       text,
       maxLines: 1,
-      style: const TextStyle(
-        fontSize: 19,
-        fontWeight: FontWeight.w700,
-        color: Colors.white,
-        letterSpacing: -0.2,
-      ),
+      style: AppText.title,
     );
   }
 }
@@ -2094,7 +2060,7 @@ class _RoundPhoto extends StatelessWidget {
 
 class _VerifiedBadge extends StatelessWidget {
   final double size;
-  const _VerifiedBadge({this.size = 16});
+  const _VerifiedBadge({this.size = AppSizes.verifiedSmall});
 
   @override
   Widget build(BuildContext context) {
@@ -2114,7 +2080,7 @@ class _VerifiedBadge extends StatelessWidget {
           Icon(
             Icons.verified_rounded,
             size: size,
-            color: const Color(0xFF1ABCFE),
+            color: AppColors.verified,
           ),
         ],
       ),
@@ -2140,26 +2106,18 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 34, color: Colors.white.withValues(alpha: 0.45)),
+            Icon(icon, size: 36, color: Colors.white.withValues(alpha: 0.45)),
             const SizedBox(height: 14),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
+              style: AppText.heading,
             ),
             const SizedBox(height: 6),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.4,
-                color: Colors.white.withValues(alpha: 0.65),
-              ),
+              style: AppText.body.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -2177,7 +2135,7 @@ void openProfile(
     BuildContext context,
     DatingProfileData profile, {
       Object? heroTag,
-      double cardRadius = 36,
+      double cardRadius = AppRadius.card,
       VoidCallback? onLike,
       VoidCallback? onPass,
     }) {
@@ -2242,7 +2200,7 @@ void announceLike(
           'It’s a match with ${profile.name}',
           action: SnackBarAction(
             label: 'Say hello',
-            textColor: _mint,
+            textColor: AppColors.mint,
             onPressed: () => openChat(navigator, thread),
           ),
         ),
@@ -2255,14 +2213,14 @@ void announceLike(
 }
 
 SnackBar _notice(String text, {SnackBarAction? action}) => SnackBar(
-  content: Text(text, style: const TextStyle(color: Colors.white)),
+  content: Text(text, style: AppText.label),
   action: action,
   // Without this, a SnackBar that has an action stays until it is dismissed.
   persist: false,
   behavior: SnackBarBehavior.floating,
   backgroundColor: const Color(0xFF262628),
   duration: const Duration(milliseconds: 2400),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.field)),
 );
 
 /// Where one card sits in the stack, and how it looks there.
@@ -2505,9 +2463,9 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: _surface,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) => _PicksSheet(
         onOpen: (profile) {
@@ -2730,7 +2688,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
                       if (swipe > 0.12)
                         _SwipeStampBadge(
                           label: 'LIKE',
-                          color: const Color(0xFF6DE5B5),
+                          color: AppColors.mint,
                           opacity: swipe,
                         ),
                       if (swipe < -0.12)
@@ -2857,6 +2815,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
               onTap: () => openDeckControls(context, _store),
               child: const BrandGlyph.gradient(
                 wordmarkShape,
+                height: AppSizes.logoHeight,
                 colors: [
                   Color(0xFFF4DA7A),
                   Color(0xFFF8C79A),
@@ -2934,8 +2893,8 @@ class _LeanClipper extends CustomClipper<Path> {
 
 /// Opens the user's picks. Shows the three people chosen most recently.
 class _PicksPill extends StatelessWidget {
-  static const double _photo = 31;
-  static const double _step = 21.5;
+  static const double _photo = AppSizes.picksPhoto;
+  static const double _step = AppSizes.picksStep;
 
   final List<DatingProfileData> picks;
   final VoidCallback onTap;
@@ -2958,18 +2917,18 @@ class _PicksPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: 210,
-        height: 40,
+        height: AppSizes.picksPill,
         child: _Glass(
-          radius: 20,
+          radius: AppSizes.picksPill / 2,
           // The photo behind is already fully blurred here.
           tint: const Color(0xFF141014).withValues(alpha: 0.44),
           blur: 0,
           edge: 0.5,
           presence: presence,
           child: Padding(
-            padding: EdgeInsets.only(left: shown.isEmpty ? 18 : 4, right: 15),
+            padding: EdgeInsets.only(left: shown.isEmpty ? 16 : 4, right: 14),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 if (shown.isNotEmpty) ...[
                   SizedBox(
@@ -2985,35 +2944,36 @@ class _PicksPill extends StatelessWidget {
                             child: Container(
                               width: _photo,
                               height: _photo,
-                              padding: const EdgeInsets.all(1.6),
+                              padding: const EdgeInsets.all(2),
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: Color(0xFF1C1A1C),
                               ),
                               child: _RoundPhoto(
                                 photo: shown[k].photos.first,
-                                size: _photo - 3.2,
+                                size: _photo - 4,
                               ),
                             ),
                           ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10.3),
+                  const SizedBox(width: 9),
                 ],
-                Expanded(
+                Flexible(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11.2,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                    ),
+                    style: AppText.label,
                   ),
                 ),
-                const CustomPaint(size: Size(14.5, 9), painter: _ArrowPainter()),
+                const SizedBox(width: 9),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: AppSizes.iconSmall,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
           ),
@@ -3021,31 +2981,6 @@ class _PicksPill extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ArrowPainter extends CustomPainter {
-  const _ArrowPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      Path()
-        ..moveTo(0.5, 4.5)
-        ..lineTo(13.5, 4.5)
-        ..moveTo(10, 1)
-        ..lineTo(13.5, 4.5)
-        ..lineTo(10, 8),
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.2)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ArrowPainter oldDelegate) => false;
 }
 
 /// Live tuning sheet for the card stack.
@@ -3073,9 +3008,9 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
               // Material, not Container: a ListTile inside a coloured
               // Container reports an error in debug builds.
               return Material(
-                color: const Color(0xFF141416).withValues(alpha: 0.96),
+                color: AppColors.surface.withValues(alpha: 0.96),
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(28),
+                  top: Radius.circular(AppRadius.sheet),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
@@ -3089,7 +3024,7 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
                             height: 4,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.28),
-                              borderRadius: BorderRadius.circular(99),
+                              borderRadius: BorderRadius.circular(AppRadius.pill),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -3097,11 +3032,7 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
                             children: [
                               const Text(
                                 'Deck Controls',
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
+                                style: AppText.heading,
                               ),
                               const Spacer(),
                               TextButton(
@@ -3137,7 +3068,7 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
                         children: [
                           const _SectionLabel('Photo Tone'),
                           SizedBox(
-                            height: 38,
+                            height: AppSizes.filter,
                             child: Row(
                               children: [
                                 for (final (label, tone) in const [
@@ -3162,7 +3093,7 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
                             contentPadding: EdgeInsets.zero,
                             title: const Text(
                               'Fill remaining space',
-                              style: TextStyle(fontSize: 14),
+                              style: AppText.body,
                             ),
                             value: cfg.frontFillRemaining,
                             onChanged: (v) =>
@@ -3358,9 +3289,6 @@ class _DockIconButton extends StatelessWidget {
 
   /// Distance from the bottom of the screen to the middle of the icon.
   final double centreLine;
-
-  /// On the home page the icons sit on blurred photo, so they need more light.
-  final bool overPhoto;
   final VoidCallback onTap;
 
   const _DockIconButton({
@@ -3369,7 +3297,6 @@ class _DockIconButton extends StatelessWidget {
     required this.selected,
     this.badgeCount = 0,
     required this.centreLine,
-    required this.overPhoto,
     required this.onTap,
   });
 
@@ -3385,48 +3312,64 @@ class _DockIconButton extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.only(bottom: centreLine - _tabReach),
-          child: Center(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                BrandGlyph(
-                  shape,
-                  color: selected
-                      ? Colors.white
-                      : overPhoto
-                      ? Colors.white.withValues(alpha: 0.52)
-                      : const Color(0xFF434343),
-                ),
-                if (badgeCount > 0)
-                  Positioned(
-                    top: -7,
-                    left: 14,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _pink,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '$badgeCount',
-                        style: const TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  BrandGlyph(
+                    shape,
+                    scale: AppSizes.tabIcon / chatShape.size.width,
+                    color: selected ? AppColors.text : AppColors.tabIdle,
                   ),
+                  if (badgeCount > 0)
+                    Positioned(
+                      top: -7,
+                      left: AppSizes.tabIcon * 0.6,
+                      child: _CountBadge(badgeCount),
+                    ),
+                ],
+              ),
+              if (AppSizes.tabLabels) ...[
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: AppText.badge.copyWith(
+                    fontWeight: AppFont.medium,
+                    color: selected ? AppColors.text : AppColors.tabIdle,
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Red pill with a number, used on tabs and conversations.
+class _CountBadge extends StatelessWidget {
+  final int count;
+  const _CountBadge(this.count);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+    decoration: BoxDecoration(
+      color: AppColors.pink,
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+    ),
+    child: Text(
+      '$count',
+      textAlign: TextAlign.center,
+      style: AppText.badge,
+    ),
+  );
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -3439,12 +3382,7 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(
         text.toUpperCase(),
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.1,
-          color: Colors.white.withValues(alpha: 0.55),
-        ),
+        style: AppText.section,
       ),
     );
   }
@@ -3472,11 +3410,11 @@ class _TuningSlider extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 110,
+          width: 112,
           child: Text(
             label,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: Colors.white),
+            style: AppText.detail,
           ),
         ),
         Expanded(
@@ -3495,16 +3433,15 @@ class _TuningSlider extends StatelessWidget {
           ),
         ),
         SizedBox(
-          width: 56,
+          width: 54,
           child: Text(
             display,
             textAlign: TextAlign.right,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
+            style: AppText.detail.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
-              color: Colors.white.withValues(alpha: 0.72),
+              color: AppColors.textSecondary,
             ),
           ),
         ),
@@ -3537,16 +3474,11 @@ class _SwipeStampBadge extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.58),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.bubble),
               ),
               child: Text(
                 label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.4,
-                ),
+                style: AppText.label.copyWith(color: color, letterSpacing: 1.2),
               ),
             ),
           ),
@@ -3582,7 +3514,7 @@ class SafeSpaceProfileCard extends StatelessWidget {
   const SafeSpaceProfileCard({
     super.key,
     required this.profile,
-    this.borderRadius = 25.0,
+    this.borderRadius = AppRadius.card,
     this.showDetails = true,
     this.photoSize,
   });
@@ -3627,7 +3559,12 @@ class SafeSpaceProfileCard extends StatelessWidget {
                   ),
                 ),
                 if (showDetails && h >= 340 && w >= 240)
-                  Positioned(top: 16.5, left: 12.5, right: 12, child: _top()),
+                  Positioned(
+                    top: AppSizes.cardInset,
+                    left: AppSizes.cardInset,
+                    right: AppSizes.cardInset,
+                    child: _top(),
+                  ),
               ],
             );
           },
@@ -3652,34 +3589,29 @@ class SafeSpaceProfileCard extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: '${profile.age}',
-                      style: const TextStyle(fontWeight: FontWeight.w300),
+                      style: const TextStyle(fontWeight: AppFont.regular),
                     ),
                   ],
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 23.3,
-                  height: 1,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
+                style: AppText.display,
               ),
             ),
             if (profile.isVerified) ...[
-              const SizedBox(width: 8),
-              const _VerifiedBadge(size: 16.5),
+              const SizedBox(width: 6),
+              const _VerifiedBadge(size: AppSizes.verifiedLarge),
             ],
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 5),
         Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
               child: SizedBox(
-                width: 33.5,
-                height: 7.5,
+                width: AppSizes.matchBarWidth,
+                height: AppSizes.matchBarHeight,
                 child: ColoredBox(
                   color: Colors.white.withValues(alpha: 0.22),
                   child: FractionallySizedBox(
@@ -3688,44 +3620,47 @@ class SafeSpaceProfileCard extends StatelessWidget {
                       0.0,
                       1.0,
                     ),
-                    child: const ColoredBox(color: Color(0xFF6DE5B5)),
+                    child: const ColoredBox(color: AppColors.mint),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 5.7),
+            const SizedBox(width: 6),
             Flexible(
-              child: Text(
-                '${profile.compatibilityPercent}% MATCH / ${profile.marriageTimeline}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 10,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+              // Shrinks a little on narrow phones instead of being cut off.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${profile.compatibilityPercent}% MATCH / ${profile.marriageTimeline}',
+                  maxLines: 1,
+                  style: AppText.caption,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8.5),
+        const SizedBox(height: 9),
         Wrap(
-          spacing: 4,
-          runSpacing: 4,
+          spacing: 6,
+          runSpacing: 6,
           children: [
             _detail(
               leading: flag.isEmpty
                   ? null
                   : Text(
                 flag,
-                style: const TextStyle(fontSize: 12.5, height: 1),
+                style: AppText.detail.copyWith(height: 1),
               ),
               label: profile.locationBadge.replaceAll('·', '•'),
             ),
             if (profile.genotype.isNotEmpty)
               _detail(
-                leading: BrandGlyph(dropShape, color: const Color(0xFFE4E4E4)),
+                leading: BrandGlyph(
+                  dropShape,
+                  height: 11,
+                  color: AppColors.text,
+                ),
                 label: profile.genotype,
               ),
           ],
@@ -3735,26 +3670,21 @@ class SafeSpaceProfileCard extends StatelessWidget {
   }
 
   Widget _detail({Widget? leading, required String label}) => _Glass(
-    radius: 11.5,
+    radius: AppSizes.cardPill / 2,
     tint: Colors.black.withValues(alpha: 0.40),
     child: SizedBox(
-      height: 23,
+      height: AppSizes.cardPill,
       child: Padding(
-        padding: const EdgeInsets.only(left: 9, right: 10.5),
+        padding: const EdgeInsets.symmetric(horizontal: 9),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (leading != null) ...[leading, const SizedBox(width: 4.5)],
+            if (leading != null) ...[leading, const SizedBox(width: 5)],
             Text(
               label,
               maxLines: 1,
               softWrap: false,
-              style: TextStyle(
-                fontSize: 11.4,
-                height: 1,
-                fontWeight: FontWeight.w500,
-                color: Colors.white.withValues(alpha: 0.80),
-              ),
+              style: AppText.detail,
             ),
           ],
         ),
@@ -3793,7 +3723,11 @@ class _FooterFacts {
 /// content moves from the front person to the next one along with the finger.
 class _DeckFooter extends StatelessWidget {
   /// Height above the line where the card ends.
-  static const double reach = 224;
+  static const double reach = AppSizes.blurHeight;
+
+  /// Where the INTRO line and the heart start, above "View my picks".
+  static const double _abovePicks =
+      AppSizes.picksLift + AppSizes.picksPill + 10;
 
   final _FooterFacts current;
   final _FooterFacts next;
@@ -3843,19 +3777,19 @@ class _DeckFooter extends StatelessWidget {
           child: IgnorePointer(child: _ProgressiveBlur(strength: presence)),
         ),
         Positioned(
-          left: sidePadding + 11,
-          bottom: centreLine + 76,
+          left: sidePadding + AppSizes.cardInset,
+          bottom: centreLine + _abovePicks + 2,
           child: IgnorePointer(child: _status()),
         ),
         Positioned(
-          right: sidePadding + 9,
-          bottom: centreLine + 69.8,
+          right: sidePadding + AppSizes.cardInset,
+          bottom: centreLine + _abovePicks,
           child: _heart(),
         ),
         Positioned(
           left: 0,
           right: 0,
-          bottom: centreLine + 26,
+          bottom: centreLine + AppSizes.picksLift,
           child: Center(
             child: _PicksPill(
               picks: picks,
@@ -3886,12 +3820,12 @@ class _DeckFooter extends StatelessWidget {
             scale: 0.92 + 0.08 * pillPresence,
             alignment: Alignment.centerLeft,
             child: _Glass(
-              radius: 13.5,
+              radius: AppSizes.likesPill / 2,
               tint: Colors.white.withValues(alpha: 0.80),
               blur: 0,
               presence: pillPresence,
               child: SizedBox(
-                height: 27,
+                height: AppSizes.likesPill,
                 child: from == to
                     ? _pillLabel(from)
                     : _Blend(
@@ -3902,10 +3836,10 @@ class _DeckFooter extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
         ],
         Padding(
-          padding: const EdgeInsets.only(left: 2.6),
+          padding: const EdgeInsets.only(left: 2),
           child: Opacity(opacity: presence, child: _intro()),
         ),
       ],
@@ -3913,27 +3847,25 @@ class _DeckFooter extends StatelessWidget {
   }
 
   Widget _pillLabel((String, String) pill) => Padding(
-    padding: const EdgeInsets.only(left: 11, right: 8.5),
+    padding: const EdgeInsets.only(left: 11, right: 9),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 190),
+          constraints: const BoxConstraints(maxWidth: 200),
           child: Text(
             pill.$1,
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11.2,
-              height: 1,
-              fontWeight: FontWeight.w600,
+            style: AppText.label.copyWith(
+              fontSize: AppFontSize.detail,
               color: Colors.black,
             ),
           ),
         ),
         const SizedBox(width: 6),
-        Text(pill.$2, style: const TextStyle(fontSize: 12.5, height: 1)),
+        Text(pill.$2, style: AppText.detail.copyWith(height: 1)),
       ],
     ),
   );
@@ -3943,12 +3875,8 @@ class _DeckFooter extends StatelessWidget {
       value,
       maxLines: 1,
       softWrap: false,
-      style: TextStyle(
-        fontSize: 10.2,
-        height: 1,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.75,
-        color: Colors.white.withValues(alpha: 0.86),
+      style: AppText.caption.copyWith(
+        letterSpacing: 0.6,
         shadows: const [Shadow(color: Color(0x59000000), blurRadius: 6)],
       ),
     );
@@ -3961,7 +3889,7 @@ class _DeckFooter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           text('INTRO'),
-          const SizedBox(width: 3.2),
+          const SizedBox(width: 3.5),
           current.position == next.position
               ? text(twoDigits(current.position))
               : _Blend(
@@ -3970,7 +3898,7 @@ class _DeckFooter extends StatelessWidget {
             progress: change,
             rise: 7,
           ),
-          const SizedBox(width: 3.2),
+          const SizedBox(width: 3.5),
           text('/ ${twoDigits(total)}'),
         ],
       ),
@@ -3994,18 +3922,24 @@ class _DeckFooter extends StatelessWidget {
           onPanUpdate: onPanUpdate,
           onPanEnd: onPanEnd,
           child: SizedBox.square(
-            dimension: 64.7,
+            dimension: AppSizes.heartButton,
             child: _Glass(
-              radius: 32.35,
+              radius: AppSizes.heartButton / 2,
               tint: Color.lerp(
                 Colors.white.withValues(alpha: 0.15),
-                _pink.withValues(alpha: 0.72),
+                AppColors.pink.withValues(alpha: 0.72),
                 liked.clamp(0.0, 1.0),
               )!,
               blur: 12,
               edge: 0.9,
               presence: presence,
-              child: Center(child: BrandGlyph(heartShape, color: Colors.white)),
+              child: Center(
+                child: BrandGlyph(
+                  heartShape,
+                  height: AppSizes.heartIcon,
+                  color: AppColors.text,
+                ),
+              ),
             ),
           ),
         ),
@@ -4179,10 +4113,10 @@ class _ChosenPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: _pink,
-        borderRadius: BorderRadius.circular(11),
+        color: AppColors.pink,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -4194,11 +4128,7 @@ class _ChosenPill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
+              style: AppText.detail,
             ),
           ),
         ],
@@ -4218,8 +4148,8 @@ class _DarkMetaPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.42),
-        borderRadius: BorderRadius.circular(11),
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -4230,11 +4160,7 @@ class _DarkMetaPill extends StatelessWidget {
             label,
             maxLines: 1,
             softWrap: false,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
+            style: AppText.detail,
           ),
         ],
       ),
@@ -4256,7 +4182,7 @@ class UserProfileDetailScreen extends StatefulWidget {
   const UserProfileDetailScreen({
     super.key,
     required this.profile,
-    this.cardRadius = 36.0,
+    this.cardRadius = AppRadius.card,
     this.heroTag,
     this.onLike,
     this.onPass,
@@ -4316,33 +4242,25 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
             color: Colors.white,
-            size: 26,
+            size: 28,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           '${p.name}, ${p.age}',
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
-            color: Colors.white,
-          ),
+          style: AppText.heading,
         ),
         actions: [
           if (p.id != _signedInUser.id)
             Padding(
               padding: const EdgeInsets.only(right: 16),
               child: Chip(
-                backgroundColor: const Color(0xFF141416),
+                backgroundColor: AppColors.surface,
                 side: BorderSide.none,
                 label: Text(
                   '${p.compatibilityPercent}% Match',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF9DF0D2),
-                  ),
+                  style: AppText.caption.copyWith(color: AppColors.mintSoft),
                 ),
               ),
             ),
@@ -4395,15 +4313,11 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     children: [
                                       Text(
                                         '${p.name}, ${p.age}',
-                                        style: const TextStyle(
-                                          fontSize: 27,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                        ),
+                                        style: AppText.display,
                                       ),
                                       if (p.isVerified) ...[
                                         const SizedBox(width: 7),
-                                        const _VerifiedBadge(size: 20),
+                                        const _VerifiedBadge(size: AppSizes.verifiedLarge),
                                       ],
                                     ],
                                   ),
@@ -4411,11 +4325,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     const SizedBox(height: 4),
                                     Text(
                                       activePhoto.caption,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color:
-                                        Colors.white.withValues(alpha: 0.85),
-                                      ),
+                                      style: AppText.detail.copyWith(color: AppColors.textSecondary),
                                     ),
                                   ],
                                 ],
@@ -4444,16 +4354,16 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                           onTap: () => _selectPhoto(index),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 160),
-                            width: 62,
+                            width: 60,
                             padding: EdgeInsets.all(isSelected ? 2 : 0),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFF6DE5B5)
+                                  ? AppColors.mint
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(17),
+                              borderRadius: BorderRadius.circular(AppRadius.field),
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(AppRadius.field - 2),
                               child: SmartProfileImage(
                                 url: photo.url,
                                 fallbackGradient: photo.fallbackGradient,
@@ -4468,10 +4378,10 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 const SizedBox(height: 18),
 
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(AppSizes.panelPadding),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141416),
-                    borderRadius: BorderRadius.circular(26),
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.panel),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -4486,28 +4396,23 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 5,
+                              horizontal: 10,
+                              vertical: 5.5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6DE5B5)
+                              color: AppColors.mint
                                   .withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(AppRadius.pill),
                             ),
                             child: Text(
                               p.marriageTimeline,
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.4,
-                                color: Color(0xFF9DF0D2),
-                              ),
+                              style: AppText.caption.copyWith(color: AppColors.mintSoft),
                             ),
                           ),
                           _DarkMetaPill(
                             leading: const Icon(
                               Icons.location_on_rounded,
-                              size: 12,
+                              size: 14,
                               color: Color(0xFFFBBF24),
                             ),
                             label: p.locationBadge,
@@ -4516,7 +4421,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             _DarkMetaPill(
                               leading: const Icon(
                                 Icons.water_drop_rounded,
-                                size: 12,
+                                size: 14,
                                 color: Color(0xFFE2E8F0),
                               ),
                               label: p.genotype,
@@ -4526,20 +4431,12 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                       const SizedBox(height: 12),
                       Text(
                         p.headline,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.78),
-                        ),
+                        style: AppText.label.copyWith(color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         p.bio,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.5,
-                          color: Colors.white,
-                        ),
+                        style: AppText.body,
                       ),
                     ],
                   ),
@@ -4548,22 +4445,17 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 const SizedBox(height: 16),
 
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(AppSizes.panelPadding),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141416),
-                    borderRadius: BorderRadius.circular(26),
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.panel),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'ABOUT ${p.name.toUpperCase()}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
-                          color: Colors.white.withValues(alpha: 0.55),
-                        ),
+                        style: AppText.section,
                       ),
                       const SizedBox(height: 14),
                       ...p.aboutDetails.entries.map((entry) {
@@ -4576,20 +4468,13 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                 width: 116,
                                 child: Text(
                                   entry.key,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.white.withValues(alpha: 0.58),
-                                  ),
+                                  style: AppText.label.regular.secondary,
                                 ),
                               ),
                               Expanded(
                                 child: Text(
                                   entry.value,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
+                                  style: AppText.label,
                                 ),
                               ),
                             ],
@@ -4603,22 +4488,17 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 const SizedBox(height: 16),
 
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(AppSizes.panelPadding),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF141416),
-                    borderRadius: BorderRadius.circular(26),
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.panel),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'VALUES & PRIORITIES',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
-                          color: Colors.white.withValues(alpha: 0.55),
-                        ),
+                        style: AppText.section,
                       ),
                       const SizedBox(height: 12),
                       Wrap(
@@ -4628,20 +4508,16 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             .map(
                               (tag) => Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 7,
+                              horizontal: 12,
+                              vertical: 6,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(AppRadius.pill),
                             ),
                             child: Text(
                               tag,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
+                              style: AppText.detail,
                             ),
                           ),
                         )
@@ -4657,32 +4533,22 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Container(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(AppSizes.panelPadding),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF141416),
-                        borderRadius: BorderRadius.circular(26),
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.panel),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             prompt.question.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.9,
-                              color: Colors.white.withValues(alpha: 0.55),
-                            ),
+                            style: AppText.section,
                           ),
                           const SizedBox(height: 8),
                           Text(
                             prompt.answer,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              height: 1.45,
-                              color: Colors.white,
-                            ),
+                            style: AppText.heading.copyWith(height: 1.4),
                           ),
                         ],
                       ),
@@ -4706,12 +4572,12 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _isMatch
-                    ? const Color(0xFF6DE5B5)
-                    : const Color(0xFF1C1C1E),
+                    ? AppColors.mint
+                    : AppColors.field,
                 foregroundColor: _isMatch ? Colors.black : Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
               ),
               onPressed: () {
@@ -4724,7 +4590,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
               },
               icon: Icon(
                 _isMatch ? Icons.chat_bubble_rounded : Icons.undo_rounded,
-                size: 20,
+                size: 19,
               ),
               label: Text(
                 _isMatch ? 'Message ${p.name}' : 'Remove from my picks',
@@ -4736,16 +4602,16 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1C1C1E),
+                    backgroundColor: AppColors.field,
                     foregroundColor: Colors.white,
                     side: BorderSide.none,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                   onPressed: () => _leaveWith(widget.onPass),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Icons.close_rounded, size: 19),
                   label: const Text('Pass'),
                 ),
               ),
@@ -4753,15 +4619,15 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6DE5B5),
+                    backgroundColor: AppColors.mint,
                     foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                   onPressed: () => _leaveWith(widget.onLike),
-                  icon: const Icon(Icons.favorite_rounded, size: 20),
+                  icon: const Icon(Icons.favorite_rounded, size: 19),
                   label: const Text('Like'),
                 ),
               ),
@@ -4805,7 +4671,7 @@ class ProfileTile extends StatelessWidget {
             child: Material(
               color: Colors.transparent,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppRadius.tile),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -4835,18 +4701,14 @@ class ProfileTile extends StatelessWidget {
             top: 10,
             left: 10,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Text(
                 '${profile.compatibilityPercent}%',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF9DF0D2),
-                ),
+                style: AppText.caption.copyWith(color: AppColors.mintSoft),
               ),
             ),
           ),
@@ -4866,16 +4728,12 @@ class ProfileTile extends StatelessWidget {
                         '${profile.name}, ${profile.age}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
+                        style: AppText.heading,
                       ),
                     ),
                     if (profile.isVerified) ...[
                       const SizedBox(width: 5),
-                      const _VerifiedBadge(size: 15),
+                      const _VerifiedBadge(),
                     ],
                   ],
                 ),
@@ -4884,10 +4742,7 @@ class ProfileTile extends StatelessWidget {
                   profile.locationBadge,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Colors.white.withValues(alpha: 0.82),
-                  ),
+                  style: AppText.detail.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -4919,20 +4774,16 @@ class _FilterChipButton extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: selected ? Colors.white : const Color(0xFF1C1C1E),
-            borderRadius: BorderRadius.circular(999),
+            color: selected ? Colors.white : AppColors.field,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           child: Text(
             label,
             maxLines: 1,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: selected
-                  ? Colors.black
-                  : Colors.white.withValues(alpha: 0.82),
+            style: AppText.label.copyWith(
+              color: selected ? Colors.black : AppColors.textSecondary,
             ),
           ),
         ),
@@ -5012,20 +4863,20 @@ class _DiscoverTabState extends State<DiscoverTab> {
     return _CollapsingTabPage(
       title: 'Discover',
       controller: _scroll,
-      stickyHeight: 66,
+      stickyHeight: AppSizes.searchBox + 16,
       sticky: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
         child: SizedBox(
-          height: 48,
+          height: AppSizes.searchBox,
           child: TextField(
             controller: _search,
             onChanged: (_) => _updateResults(() {}),
             onTapOutside: (_) => FocusScope.of(context).unfocus(),
             textInputAction: TextInputAction.search,
-            style: const TextStyle(fontSize: 15, color: Colors.white),
+            style: AppText.body,
             decoration: InputDecoration(
               hintText: 'Name, city, work or interest',
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
+              hintStyle: AppText.body.copyWith(color: AppColors.textMuted),
               prefixIcon: Icon(
                 Icons.search_rounded,
                 color: Colors.white.withValues(alpha: 0.6),
@@ -5038,17 +4889,17 @@ class _DiscoverTabState extends State<DiscoverTab> {
                 onPressed: () => _updateResults(_search.clear),
               ),
               filled: true,
-              fillColor: const Color(0xFF1C1C1E),
+              fillColor: AppColors.field,
               contentPadding: const EdgeInsets.symmetric(vertical: 10),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppRadius.field),
                 borderSide: BorderSide.none,
               ),
             ),
           ),
         ),
       ),
-      collapsingHeight: 48,
+      collapsingHeight: AppSizes.filter + 12,
       collapsing: Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: ListView.separated(
@@ -5113,8 +4964,8 @@ class _DiscoverTabState extends State<DiscoverTab> {
                     : 'Like ${profile.name}',
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.black.withValues(alpha: 0.5),
-                  foregroundColor: liked ? _pink : Colors.white,
-                  minimumSize: const Size(38, 38),
+                  foregroundColor: liked ? AppColors.pink : Colors.white,
+                  minimumSize: const Size(36, 36),
                 ),
                 icon: Icon(
                   matched
@@ -5181,11 +5032,11 @@ class _LikedYouTabState extends State<LikedYouTab> {
     return _CollapsingTabPage(
       title: 'Liked You',
       controller: _scroll,
-      stickyHeight: 60,
+      stickyHeight: AppSizes.filter + 18,
       sticky: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
         child: SizedBox(
-          height: 40,
+          height: AppSizes.filter,
           child: Row(
             children: [
               Expanded(
@@ -5225,7 +5076,7 @@ class _LikedYouTabState extends State<LikedYouTab> {
             maxCrossAxisExtent: 240,
             mainAxisSpacing: 14,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.6,
+            childAspectRatio: 0.58,
           ),
           itemCount: people.length,
           itemBuilder: (_, index) {
@@ -5260,11 +5111,11 @@ class _LikedYouTabState extends State<LikedYouTab> {
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 40,
+                  height: 36 * AppScale.layout,
                   child: showPicks
                       ? _TileButton(
                     label: thread != null ? 'Message' : 'Remove',
-                    color: thread != null ? _mint : const Color(0xFF1C1C1E),
+                    color: thread != null ? AppColors.mint : AppColors.field,
                     textColor: thread != null ? Colors.black : Colors.white,
                     onTap: () => thread != null
                         ? openChat(Navigator.of(context), thread)
@@ -5275,16 +5126,16 @@ class _LikedYouTabState extends State<LikedYouTab> {
                       Expanded(
                         child: _TileButton(
                           label: 'Pass',
-                          color: const Color(0xFF1C1C1E),
+                          color: AppColors.field,
                           textColor: Colors.white,
                           onTap: refuse,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: _TileButton(
                           label: 'Like',
-                          color: _mint,
+                          color: AppColors.mint,
                           textColor: Colors.black,
                           onTap: accept,
                         ),
@@ -5317,7 +5168,7 @@ class _TileButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AppRadius.pill),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -5325,11 +5176,7 @@ class _TileButton extends StatelessWidget {
           child: Text(
             label,
             maxLines: 1,
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: textColor,
-            ),
+            style: AppText.label.copyWith(color: textColor),
           ),
         ),
       ),
@@ -5380,7 +5227,7 @@ class ChatsTab extends StatelessWidget {
                   child: _SectionLabel('New matches'),
                 ),
                 SizedBox(
-                  height: 106,
+                  height: AppSizes.matchPhoto + 40,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -5392,18 +5239,18 @@ class ChatsTab extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => openChat(Navigator.of(context), thread),
                         child: SizedBox(
-                          width: 72,
+                          width: AppSizes.matchPhoto + 8,
                           child: Column(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(2.5),
                                 decoration: const BoxDecoration(
-                                  color: _mint,
+                                  color: AppColors.mint,
                                   shape: BoxShape.circle,
                                 ),
                                 child: _RoundPhoto(
                                   photo: thread.profile.photos.first,
-                                  size: 64,
+                                  size: AppSizes.matchPhoto,
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -5411,11 +5258,7 @@ class ChatsTab extends StatelessWidget {
                                 thread.profile.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
+                                style: AppText.detail,
                               ),
                             ],
                           ),
@@ -5455,8 +5298,11 @@ class _ConversationRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            _RoundPhoto(photo: thread.profile.photos.first, size: 56),
-            const SizedBox(width: 13),
+            _RoundPhoto(
+              photo: thread.profile.photos.first,
+              size: AppSizes.chatPhoto,
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -5468,16 +5314,12 @@ class _ConversationRow extends StatelessWidget {
                           thread.profile.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                          style: AppText.heading,
                         ),
                       ),
                       if (thread.profile.isVerified) ...[
                         const SizedBox(width: 5),
-                        const _VerifiedBadge(size: 14),
+                        const _VerifiedBadge(),
                       ],
                     ],
                   ),
@@ -5486,12 +5328,9 @@ class _ConversationRow extends StatelessWidget {
                     last.fromMe ? 'You: ${last.text}' : last.text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
-                      color: Colors.white.withValues(
-                        alpha: unread ? 0.95 : 0.62,
-                      ),
+                    style: AppText.label.copyWith(
+                      fontWeight: unread ? AppFont.semibold : AppFont.regular,
+                      color: unread ? AppColors.text : AppColors.textMuted,
                     ),
                   ),
                 ],
@@ -5503,31 +5342,11 @@ class _ConversationRow extends StatelessWidget {
               children: [
                 Text(
                   _chatTime(last.sentAt),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.6),
-                  ),
+                  style: AppText.caption.regular.secondary,
                 ),
                 const SizedBox(height: 6),
                 if (unread)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _pink,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '${thread.unread}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                  )
+                  _CountBadge(thread.unread)
                 else
                   const SizedBox(height: 18),
               ],
@@ -5599,22 +5418,18 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
           onTap: () => openProfile(context, profile),
           child: Row(
             children: [
-              _RoundPhoto(photo: profile.photos.first, size: 38),
+              _RoundPhoto(photo: profile.photos.first, size: 34),
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
                   profile.name,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+                  style: AppText.heading,
                 ),
               ),
               if (profile.isVerified) ...[
                 const SizedBox(width: 6),
-                const _VerifiedBadge(size: 15),
+                const _VerifiedBadge(),
               ],
             ],
           ),
@@ -5650,30 +5465,28 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       minLines: 1,
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,
-                      style: const TextStyle(fontSize: 15, color: Colors.white),
+                      style: AppText.body,
                       decoration: InputDecoration(
                         hintText: 'Message ${profile.name}',
-                        hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.55),
-                        ),
+                        hintStyle: AppText.body.copyWith(color: AppColors.textMuted),
                         filled: true,
-                        fillColor: const Color(0xFF1C1C1E),
+                        fillColor: AppColors.field,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(AppRadius.tile),
                           borderSide: BorderSide.none,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 3.5),
                   IconButton(
                     tooltip: 'Send',
                     onPressed: _send,
-                    icon: const Icon(Icons.send_rounded, color: _mint),
+                    icon: const Icon(Icons.send_rounded, size: 23, color: AppColors.mint),
                   ),
                 ],
               ),
@@ -5702,28 +5515,25 @@ class _MessageBubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.76,
         ),
         decoration: BoxDecoration(
-          color: mine ? _mint : const Color(0xFF232326),
-          borderRadius: BorderRadius.circular(20),
+          color: mine ? AppColors.mint : const Color(0xFF232326),
+          borderRadius: BorderRadius.circular(AppRadius.bubble),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
               message.text,
-              style: TextStyle(
-                fontSize: 15,
+              style: AppText.body.copyWith(
                 height: 1.35,
-                color: mine ? Colors.black : Colors.white,
+                color: mine ? Colors.black : AppColors.text,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               _chatTime(message.sentAt),
-              style: TextStyle(
-                fontSize: 11,
-                color: (mine ? Colors.black : Colors.white).withValues(
-                  alpha: 0.62,
-                ),
+              style: AppText.badge.copyWith(
+                fontWeight: AppFont.medium,
+                color: mine ? const Color(0x9E000000) : AppColors.textMuted,
               ),
             ),
           ],
@@ -5753,24 +5563,20 @@ class _ChatOpeners extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            _RoundPhoto(photo: profile.photos.first, size: 96),
+            _RoundPhoto(photo: profile.photos.first, size: 84),
             const SizedBox(height: 14),
             Text(
               'You and ${profile.name} matched',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
+              style: AppText.title,
             ),
             const SizedBox(height: 18),
             for (final opener in openers)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Material(
-                  color: _surface,
-                  borderRadius: BorderRadius.circular(18),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.field),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => onChoose(opener),
@@ -5779,11 +5585,7 @@ class _ChatOpeners extends StatelessWidget {
                       padding: const EdgeInsets.all(14),
                       child: Text(
                         opener,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          height: 1.35,
-                          color: Colors.white,
-                        ),
+                        style: AppText.body.copyWith(height: 1.35),
                       ),
                     ),
                   ),
@@ -5813,9 +5615,9 @@ class MyProfileScreen extends StatelessWidget {
     final text = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _surface,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (_) => _EditBioSheet(initialText: store.myBio),
     );
@@ -5843,7 +5645,7 @@ class MyProfileScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => openProfile(context, me, heroTag: 'my_preview'),
-            child: const Text('Preview', style: TextStyle(color: _mint)),
+            child: Text('Preview', style: AppText.label.copyWith(color: AppColors.mint)),
           ),
           const SizedBox(width: 8),
         ],
@@ -5853,7 +5655,7 @@ class MyProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
-            Center(child: _RoundPhoto(photo: me.photos.first, size: 116)),
+            Center(child: _RoundPhoto(photo: me.photos.first, size: AppSizes.profilePhoto)),
             const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -5863,17 +5665,12 @@ class MyProfileScreen extends StatelessWidget {
                     '${me.name}, ${me.age}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.4,
-                    ),
+                    style: AppText.display,
                   ),
                 ),
                 if (me.isVerified) ...[
                   const SizedBox(width: 7),
-                  const _VerifiedBadge(size: 19),
+                  const _VerifiedBadge(size: AppSizes.verifiedLarge),
                 ],
               ],
             ),
@@ -5881,10 +5678,7 @@ class MyProfileScreen extends StatelessWidget {
             Text(
               '${me.locationBadge}  ·  ${me.aboutDetails['Profession']}',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.68),
-              ),
+              style: AppText.label.regular.secondary,
             ),
             const SizedBox(height: 18),
             Row(
@@ -5919,15 +5713,11 @@ class MyProfileScreen extends StatelessWidget {
               title: 'About me',
               action: TextButton(
                 onPressed: () => _editBio(context, store),
-                child: const Text('Edit', style: TextStyle(color: _mint)),
+                child: Text('Edit', style: AppText.label.copyWith(color: AppColors.mint)),
               ),
               child: Text(
                 me.bio,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.5,
-                  color: Colors.white,
-                ),
+                style: AppText.body,
               ),
             ),
             _ProfilePanel(
@@ -5938,7 +5728,7 @@ class MyProfileScreen extends StatelessWidget {
                 children: [
                   for (final option in _timelines)
                     SizedBox(
-                      height: 38,
+                      height: AppSizes.filter,
                       child: IntrinsicWidth(
                         child: _FilterChipButton(
                           label: option
@@ -5962,7 +5752,7 @@ class MyProfileScreen extends StatelessWidget {
                   itemCount: me.photos.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 10),
                   itemBuilder: (_, index) => ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppRadius.field),
                     child: SizedBox(
                       width: 94,
                       child: SmartProfileImage(
@@ -5980,7 +5770,7 @@ class MyProfileScreen extends StatelessWidget {
                 children: [
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    activeTrackColor: _mint,
+                    activeTrackColor: AppColors.mint,
                     title: const Text('Show my genotype'),
                     subtitle: const Text('Turn off to hide it on your profile'),
                     value: store.showGenotype,
@@ -5989,7 +5779,7 @@ class MyProfileScreen extends StatelessWidget {
                   ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    activeTrackColor: _mint,
+                    activeTrackColor: AppColors.mint,
                     title: const Text('New match alerts'),
                     subtitle: const Text('Show a notice when you match'),
                     value: store.matchAlerts,
@@ -6031,29 +5821,22 @@ class _ProfileCount extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: _surface,
-        borderRadius: BorderRadius.circular(22),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.tile),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(
               children: [
                 Text(
                   '$count',
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+                  style: AppText.title,
                 ),
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.68),
-                  ),
+                  style: AppText.detail.copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -6075,8 +5858,8 @@ class _ProfilePanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: _surface,
-        borderRadius: BorderRadius.circular(26),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.panel),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
           child: Column(
@@ -6089,11 +5872,7 @@ class _ProfilePanel extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.68),
-                        ),
+                        style: AppText.label.copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                     if (action != null) action!,
@@ -6149,16 +5928,12 @@ class _EditBioSheetState extends State<_EditBioSheet> {
                 maxLines: 6,
                 maxLength: 300,
                 textCapitalization: TextCapitalization.sentences,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.45,
-                  color: Colors.white,
-                ),
+                style: AppText.body,
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0xFF1F1F22),
+                  fillColor: AppColors.field,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppRadius.field),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -6166,9 +5941,9 @@ class _EditBioSheetState extends State<_EditBioSheet> {
               const SizedBox(height: 8),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _mint,
+                  backgroundColor: AppColors.mint,
                   foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: const StadiumBorder(),
                 ),
                 onPressed: () {
@@ -6219,15 +5994,12 @@ class _PicksSheet extends StatelessWidget {
                 picks.isEmpty
                     ? 'Swipe right or tap the heart to choose someone.'
                     : 'People you have chosen and liked',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.white.withValues(alpha: 0.68),
-                ),
+                style: AppText.label.regular.secondary,
               ),
             ),
             for (final pick in picks)
               InkWell(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(AppRadius.tile),
                 onTap: () => onOpen(pick),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -6237,7 +6009,7 @@ class _PicksSheet extends StatelessWidget {
                   child: Row(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(AppRadius.field),
                         child: SizedBox(
                           width: 74,
                           height: 96,
@@ -6254,20 +6026,12 @@ class _PicksSheet extends StatelessWidget {
                           children: [
                             Text(
                               '${pick.name}, ${pick.age}',
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
+                              style: AppText.heading,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               '${pick.compatibilityPercent}% match  ·  ${pick.locationBadge}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF9DF0D2),
-                              ),
+                              style: AppText.detail.copyWith(color: AppColors.mintSoft),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -6276,11 +6040,7 @@ class _PicksSheet extends StatelessWidget {
                                   : 'Waiting for ${pick.name} to like you back',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13,
-                                height: 1.35,
-                                color: Colors.white.withValues(alpha: 0.75),
-                              ),
+                              style: AppText.detail.copyWith(color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -6291,8 +6051,8 @@ class _PicksSheet extends StatelessWidget {
                           onPressed: () => onMessage(thread),
                           icon: const Icon(
                             Icons.chat_bubble_rounded,
-                            size: 21,
-                            color: _mint,
+                            size: AppSizes.icon,
+                            color: AppColors.mint,
                           ),
                         )
                       else
