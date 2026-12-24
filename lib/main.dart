@@ -15,9 +15,12 @@ void main() {
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Colors.black,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
     ),
   );
+  // The app draws behind the phone's own bars, so they stay black with it.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Start downloading the first cards before the first frame is drawn.
   PhotoPreloader.instance.warm([
     for (final profile in _deckFromStart()) profile.photos.first.url,
@@ -66,8 +69,11 @@ class _SafeSpaceDeckAppState extends State<SafeSpaceDeckApp> {
 enum PhotoTone { bright, dark }
 
 const String _ux = 'https://images.unsplash.com/photo-';
+
+/// Every photo is requested at this shape, so it fills the home card as it is.
+const double _photoAspect = 1080 / 1930;
 const String _uq =
-    '?auto=format&fit=crop&crop=faces&w=1080&h=2010&q=80';
+    '?auto=format&fit=crop&crop=faces&w=1080&h=1930&q=80';
 
 class DatingPrompt {
   final String question;
@@ -81,10 +87,15 @@ class UserPhoto {
   final String caption;
   final List<Color> fallbackGradient;
 
+  /// Where the face is, as shares of the photo's width and height. Every card,
+  /// tile and circle frames the photo around this point.
+  final Offset focus;
+
   const UserPhoto({
     required this.url,
     required this.caption,
     required this.fallbackGradient,
+    this.focus = const Offset(0.5, 0.5),
   });
 }
 
@@ -176,56 +187,57 @@ const List<DatingProfileData> _initialProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1513097633097-329a3a64e0d4$_uq',
-        caption: '01 · White striped top',
+        url: '${_ux}1658497714148-eb009d3ea195$_uq',
+        caption: '01 · That smile',
+        focus: Offset(0.5, 0.45),
         fallbackGradient: [
-          Color(0xFFEFEAE3),
-          Color(0xFFB7A797),
-          Color(0xFF4B4038),
+          Color(0xFFA9BCCB),
+          Color(0xFF7A5138),
+          Color(0xFF2A1A12),
         ],
       ),
       UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1080&q=85',
-        caption: '02 · Warm afternoon portrait',
+        url: '${_ux}1658497730270-b5f4fef00ae1$_uq',
+        caption: '02 · Braids, always',
+        focus: Offset(0.52, 0.39),
         fallbackGradient: [
-          Color(0xFFC7A98B),
-          Color(0xFF6D4C41),
-          Color(0xFF1A120E),
+          Color(0xFFA9BCCB),
+          Color(0xFF7A5138),
+          Color(0xFF2A1A12),
         ],
       ),
       UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1080&q=85',
-        caption: '03 · Studio candid',
+        url: '${_ux}1658497728970-eba825ff0959$_uq',
+        caption: '03 · Quiet afternoon',
+        focus: Offset(0.5, 0.36),
         fallbackGradient: [
-          Color(0xFF8D6E63),
-          Color(0xFF4E342E),
-          Color(0xFF120C0A),
+          Color(0xFFA9BCCB),
+          Color(0xFF7A5138),
+          Color(0xFF2A1A12),
         ],
       ),
       UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1080&q=85',
-        caption: '04 · Morning light',
+        url: '${_ux}1658497729730-1aa2fa2728da$_uq',
+        caption: '04 · Thinking of brunch',
+        focus: Offset(0.54, 0.36),
         fallbackGradient: [
-          Color(0xFFA1887F),
-          Color(0xFF3E2723),
-          Color(0xFF0E0908),
+          Color(0xFFA9BCCB),
+          Color(0xFF7A5138),
+          Color(0xFF2A1A12),
         ],
       ),
       UserPhoto(
-        url:
-        '${_ux}1562351778-a451cb11dc90$_uq',
-        caption: '05 · Evening in the city',
+        url: '${_ux}1658497736108-c5f907966c51$_uq',
+        caption: '05 · Weekend denim',
+        focus: Offset(0.5, 0.29),
         fallbackGradient: [
-          Color(0xFF90A4AE),
-          Color(0xFF37474F),
-          Color(0xFF0D1113),
+          Color(0xFFA9BCCB),
+          Color(0xFF7A5138),
+          Color(0xFF2A1A12),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFC7A98B), Color(0xFF5D4037), Color(0xFF140E0B)],
+    accentGradient: [Color(0xFFA9BCCB), Color(0xFF7A5138), Color(0xFF2A1A12)],
   ),
   DatingProfileData(
     id: 'semanta_29',
@@ -269,46 +281,17 @@ const List<DatingProfileData> _initialProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1507152832244-10d45c7eda57$_uq',
-        caption: '01 · Smiling in daylight',
+        url: '${_ux}1632828167073-bd533fe560cb$_uq',
+        caption: '01 · Good news day',
+        focus: Offset(0.5, 0.3),
         fallbackGradient: [
-          Color(0xFFEBD9BC),
-          Color(0xFFB48A5C),
-          Color(0xFF4A331F),
-        ],
-      ),
-      UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1080&q=85',
-        caption: '02 · Studio portrait',
-        fallbackGradient: [
-          Color(0xFFD2B49C),
-          Color(0xFF6E473B),
-          Color(0xFF160E0B),
-        ],
-      ),
-      UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1080&q=85',
-        caption: '03 · Weekend styling',
-        fallbackGradient: [
-          Color(0xFFB39DDB),
-          Color(0xFF4527A0),
-          Color(0xFF120A24),
-        ],
-      ),
-      UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=1080&q=85',
-        caption: '04 · Golden hour walk',
-        fallbackGradient: [
-          Color(0xFFBCAAA4),
-          Color(0xFF4E342E),
-          Color(0xFF100A08),
+          Color(0xFFEEF4F8),
+          Color(0xFF6A4336),
+          Color(0xFF17120F),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFD2B49C), Color(0xFF5D4037), Color(0xFF140D0A)],
+    accentGradient: [Color(0xFFEEF4F8), Color(0xFF6A4336), Color(0xFF17120F)],
   ),
   DatingProfileData(
     id: 'amina_28',
@@ -320,6 +303,7 @@ const List<DatingProfileData> _initialProfiles = [
     compatibilityPercent: 92,
     likesYou: false,
     isVerified: true,
+    photoTone: PhotoTone.dark,
     headline: 'Architect · Thoughtful · Values peace & faith',
     bio:
     'Calm, ambitious, and deeply rooted in family values. Looking for an intentional partner who shares clear life goals and a gentle spirit.',
@@ -347,36 +331,17 @@ const List<DatingProfileData> _initialProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1611432579402-7037e3e2c1e4$_uq',
-        caption: '01 · Yellow blazer, work day',
+        url: '${_ux}1709810529099-0ce6102692df$_uq',
+        caption: '01 · Dressed for the pitch',
+        focus: Offset(0.5, 0.35),
         fallbackGradient: [
-          Color(0xFFF4D98A),
-          Color(0xFFC89A3A),
-          Color(0xFF543C12),
-        ],
-      ),
-      UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=1080&q=85',
-        caption: '02 · Daylight portrait',
-        fallbackGradient: [
-          Color(0xFFA5D6A7),
-          Color(0xFF2E7D32),
-          Color(0xFF0A1A0C),
-        ],
-      ),
-      UserPhoto(
-        url:
-        'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=1080&q=85',
-        caption: '03 · Afternoon light',
-        fallbackGradient: [
-          Color(0xFF80CBC4),
-          Color(0xFF00695C),
-          Color(0xFF071715),
+          Color(0xFFA51D30),
+          Color(0xFF3A1118),
+          Color(0xFF0C0A0C),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFA5D6A7), Color(0xFF2E7D32), Color(0xFF0A1A0C)],
+    accentGradient: [Color(0xFFA51D30), Color(0xFF3A1118), Color(0xFF0C0A0C)],
   ),
 ];
 
@@ -416,25 +381,17 @@ const List<DatingProfileData> _extraDeckProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1589156280159-27698a70f29e$_uq',
-        caption: '01 · City at night',
+        url: '${_ux}1710115529093-1188449565f4$_uq',
+        caption: '01 · Home, in beads',
+        focus: Offset(0.52, 0.45),
         fallbackGradient: [
-          Color(0xFF3B3A52),
-          Color(0xFF1D1C2B),
-          Color(0xFF08080D),
-        ],
-      ),
-      UserPhoto(
-        url: '${_ux}1611416457332-946853cc75d6$_uq',
-        caption: '02 · The view I love',
-        fallbackGradient: [
-          Color(0xFF27344A),
-          Color(0xFF131B29),
-          Color(0xFF06090E),
+          Color(0xFF4A5157),
+          Color(0xFF2A2226),
+          Color(0xFF0B0B0D),
         ],
       ),
     ],
-    accentGradient: [Color(0xFF3B3A52), Color(0xFF1D1C2B), Color(0xFF08080D)],
+    accentGradient: [Color(0xFF4A5157), Color(0xFF2A2226), Color(0xFF0B0B0D)],
   ),
   DatingProfileData(
     id: 'naledi_31',
@@ -466,25 +423,17 @@ const List<DatingProfileData> _extraDeckProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1764674112417-4f1a2a67e197$_uq',
-        caption: '01 · Against the dark wall',
+        url: '${_ux}1707914883484-03115dea98fb$_uq',
+        caption: '01 · Fashion week, backstage',
+        focus: Offset(0.5, 0.4),
         fallbackGradient: [
-          Color(0xFF4A3B36),
-          Color(0xFF241B18),
-          Color(0xFF0B0807),
-        ],
-      ),
-      UserPhoto(
-        url: '${_ux}1514439827219-9137a0b99245$_uq',
-        caption: '02 · After hours',
-        fallbackGradient: [
-          Color(0xFF3A3046),
-          Color(0xFF1C1724),
-          Color(0xFF08070B),
+          Color(0xFF8C3336),
+          Color(0xFF3A1719),
+          Color(0xFF120A0B),
         ],
       ),
     ],
-    accentGradient: [Color(0xFF4A3B36), Color(0xFF241B18), Color(0xFF0B0807)],
+    accentGradient: [Color(0xFF8C3336), Color(0xFF3A1719), Color(0xFF120A0B)],
   ),
   DatingProfileData(
     id: 'temi_30',
@@ -519,25 +468,17 @@ const List<DatingProfileData> _extraDeckProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1758178309498-036c3d7d73b3$_uq',
-        caption: '01 · Outdoors, all smiles',
+        url: '${_ux}1784160053771-4e16aeeceaba$_uq',
+        caption: '01 · Sunday best',
+        focus: Offset(0.5, 0.33),
         fallbackGradient: [
-          Color(0xFFE9D8B4),
-          Color(0xFFB08B57),
-          Color(0xFF4A3620),
-        ],
-      ),
-      UserPhoto(
-        url: '${_ux}1763570645098-371723617ee9$_uq',
-        caption: '02 · Cooking with family',
-        fallbackGradient: [
-          Color(0xFFE3C7A6),
-          Color(0xFF9C7048),
-          Color(0xFF3B281A),
+          Color(0xFF6B2F18),
+          Color(0xFF3A1A0E),
+          Color(0xFF150A06),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFE9D8B4), Color(0xFFB08B57), Color(0xFF4A3620)],
+    accentGradient: [Color(0xFF6B2F18), Color(0xFF3A1A0E), Color(0xFF150A06)],
   ),
   DatingProfileData(
     id: 'selam_28',
@@ -569,25 +510,17 @@ const List<DatingProfileData> _extraDeckProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1720022785516-9653ead7180c$_uq',
-        caption: '01 · Low light, green knit',
+        url: '${_ux}1655851632167-282f0c80a360$_uq',
+        caption: '01 · In the studio',
+        focus: Offset(0.5, 0.38),
         fallbackGradient: [
-          Color(0xFF2F4034),
-          Color(0xFF17211B),
-          Color(0xFF070A08),
-        ],
-      ),
-      UserPhoto(
-        url: '${_ux}1596098823457-74e360fcd023$_uq',
-        caption: '02 · Coffee, always',
-        fallbackGradient: [
-          Color(0xFF5B4636),
-          Color(0xFF2B2019),
-          Color(0xFF0C0907),
+          Color(0xFF2B2F38),
+          Color(0xFF14161B),
+          Color(0xFF060608),
         ],
       ),
     ],
-    accentGradient: [Color(0xFF2F4034), Color(0xFF17211B), Color(0xFF070A08)],
+    accentGradient: [Color(0xFF2B2F38), Color(0xFF14161B), Color(0xFF060608)],
   ),
   DatingProfileData(
     id: 'adaeze_29',
@@ -618,25 +551,17 @@ const List<DatingProfileData> _extraDeckProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1618085222100-93f0eecad0aa$_uq',
-        caption: '01 · Red on white',
+        url: '${_ux}1789028152729-08384e70b0ea$_uq',
+        caption: '01 · Colour everywhere',
+        focus: Offset(0.46, 0.3),
         fallbackGradient: [
-          Color(0xFFF1E4DC),
-          Color(0xFFC9705F),
-          Color(0xFF5A241C),
-        ],
-      ),
-      UserPhoto(
-        url: '${_ux}1614174485351-42f21678b998$_uq',
-        caption: '02 · Tulips on the table',
-        fallbackGradient: [
-          Color(0xFFF2D3B3),
-          Color(0xFFC98247),
-          Color(0xFF4F2F17),
+          Color(0xFF3E6FA8),
+          Color(0xFF5A3A6E),
+          Color(0xFF1E1420),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFF1E4DC), Color(0xFFC9705F), Color(0xFF5A241C)],
+    accentGradient: [Color(0xFF3E6FA8), Color(0xFF5A3A6E), Color(0xFF1E1420)],
   ),
 ];
 
@@ -671,25 +596,17 @@ const List<DatingProfileData> _discoverProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1767396857204-3b077ff8db1f$_uq',
-        caption: '01 · By the white wall',
+        url: '${_ux}1785436859362-3ad9b22bc624$_uq',
+        caption: '01 · Birthday dress',
+        focus: Offset(0.5, 0.47),
         fallbackGradient: [
-          Color(0xFFF0ECE4),
-          Color(0xFFB9A98F),
-          Color(0xFF51463A),
-        ],
-      ),
-      UserPhoto(
-        url: '${_ux}1781460877110-6988cbaf0eb0$_uq',
-        caption: '02 · Sunlit morning tea',
-        fallbackGradient: [
-          Color(0xFFEBD3AE),
-          Color(0xFFB18650),
-          Color(0xFF4A331B),
+          Color(0xFFB9C4CC),
+          Color(0xFFC2452A),
+          Color(0xFF3A1A14),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFF0ECE4), Color(0xFFB9A98F), Color(0xFF51463A)],
+    accentGradient: [Color(0xFFB9C4CC), Color(0xFFC2452A), Color(0xFF3A1A14)],
   ),
   DatingProfileData(
     id: 'ngozi_32',
@@ -720,25 +637,37 @@ const List<DatingProfileData> _discoverProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1662850886700-4ec19bd30d11$_uq',
-        caption: '01 · Lunch table smile',
+        url: '${_ux}1624278041368-6c76bf6b5e8f$_uq',
+        caption: '01 · Golden hour',
+        focus: Offset(0.56, 0.2),
         fallbackGradient: [
-          Color(0xFFD9E2C3),
-          Color(0xFF7F9A5B),
-          Color(0xFF2F3D20),
+          Color(0xFFE8C98E),
+          Color(0xFF5A6468),
+          Color(0xFF1C2422),
         ],
       ),
       UserPhoto(
-        url: '${_ux}1466637574441-749b8f19452f$_uq',
-        caption: '02 · Market haul',
+        url: '${_ux}1624278268398-7068ead78872$_uq',
+        caption: '02 · Laughing at my own joke',
+        focus: Offset(0.5, 0.14),
         fallbackGradient: [
-          Color(0xFFDCE3C8),
-          Color(0xFF83924F),
-          Color(0xFF2E361B),
+          Color(0xFFE8C98E),
+          Color(0xFF5A6468),
+          Color(0xFF1C2422),
+        ],
+      ),
+      UserPhoto(
+        url: '${_ux}1624278268402-5d627eb9476a$_uq',
+        caption: '03 · After work walk',
+        focus: Offset(0.5, 0.16),
+        fallbackGradient: [
+          Color(0xFFE8C98E),
+          Color(0xFF5A6468),
+          Color(0xFF1C2422),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFD9E2C3), Color(0xFF7F9A5B), Color(0xFF2F3D20)],
+    accentGradient: [Color(0xFFE8C98E), Color(0xFF5A6468), Color(0xFF1C2422)],
   ),
   DatingProfileData(
     id: 'halima_29',
@@ -749,7 +678,6 @@ const List<DatingProfileData> _discoverProfiles = [
     marriageTimeline: 'MARRY WITHIN 1 YEAR',
     compatibilityPercent: 86,
     likesYou: true,
-    photoTone: PhotoTone.dark,
     headline: 'Graceful · Principled · Family involved early',
     bio:
     'Pharmacist, first daughter, and a planner. I value respect, privacy, and involving family early in the process.',
@@ -770,16 +698,17 @@ const List<DatingProfileData> _discoverProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1523824921871-d6f1a15151f1$_uq',
-        caption: '01 · Red wall portrait',
+        url: '${_ux}1668875437664-6d53123d3341$_uq',
+        caption: '01 · Between meetings',
+        focus: Offset(0.5, 0.31),
         fallbackGradient: [
-          Color(0xFF7A1F28),
-          Color(0xFF3B0E14),
-          Color(0xFF120406),
+          Color(0xFFDCE4F0),
+          Color(0xFF9AA9CE),
+          Color(0xFF5A3A34),
         ],
       ),
     ],
-    accentGradient: [Color(0xFF7A1F28), Color(0xFF3B0E14), Color(0xFF120406)],
+    accentGradient: [Color(0xFFDCE4F0), Color(0xFF9AA9CE), Color(0xFF5A3A34)],
   ),
   DatingProfileData(
     id: 'thandi_33',
@@ -811,16 +740,17 @@ const List<DatingProfileData> _discoverProfiles = [
     ],
     photos: [
       UserPhoto(
-        url: '${_ux}1527203561188-dae1bc1a417f$_uq',
-        caption: '01 · Profile on tan',
+        url: '${_ux}1641381963146-5bb5941a4bc0$_uq',
+        caption: '01 · My favourite beach',
+        focus: Offset(0.46, 0.35),
         fallbackGradient: [
-          Color(0xFFE0BE95),
-          Color(0xFFA87C51),
-          Color(0xFF442E1B),
+          Color(0xFF22C3E6),
+          Color(0xFF2F8A3C),
+          Color(0xFF2A1712),
         ],
       ),
     ],
-    accentGradient: [Color(0xFFE0BE95), Color(0xFFA87C51), Color(0xFF442E1B)],
+    accentGradient: [Color(0xFF22C3E6), Color(0xFF2F8A3C), Color(0xFF2A1712)],
   ),
 ];
 
@@ -854,25 +784,17 @@ const DatingProfileData _signedInUser = DatingProfileData(
   ],
   photos: [
     UserPhoto(
-      url: '${_ux}1522529599102-193c0d76b5b6$_uq',
-      caption: '01 · Daylight',
+      url: '${_ux}1583123810408-23e7b5d1af9f$_uq',
+      caption: '01 · Good day',
+      focus: Offset(0.5, 0.31),
       fallbackGradient: [
-        Color(0xFFD8C2A4),
-        Color(0xFF8A6A4A),
-        Color(0xFF2F2217),
-      ],
-    ),
-    UserPhoto(
-      url: '${_ux}1444723121867-7a241cacace9$_uq',
-      caption: '02 · Skyline at night',
-      fallbackGradient: [
-        Color(0xFF27344A),
-        Color(0xFF131B29),
-        Color(0xFF06090E),
+        Color(0xFF6B4636),
+        Color(0xFF2A1D18),
+        Color(0xFF0B0A0A),
       ],
     ),
   ],
-  accentGradient: [Color(0xFFD8C2A4), Color(0xFF8A6A4A), Color(0xFF2F2217)],
+  accentGradient: [Color(0xFF6B4636), Color(0xFF2A1D18), Color(0xFF0B0A0A)],
 );
 
 /// Today's six introductions, in order.
@@ -911,6 +833,9 @@ class DeckStyleConfig {
   double secondDim;
   double secondRadius;
 
+  /// The third, furthest card is switched off, which gives its space to the
+  /// photo. Set to true, or use Deck Controls, to bring it back.
+  bool showThirdCard;
   double thirdWidthFactor;
   double thirdTopOffset;
   double thirdSlant;
@@ -925,15 +850,16 @@ class DeckStyleConfig {
     this.frontRadius = AppRadius.card,
 
     this.horizontalPadding = AppSizes.cardSide,
-    this.topGap = 3.0,
+    this.topGap = 0.5,
     this.bottomBarHeight = AppSizes.tabBar,
 
-    this.secondWidthFactor = 0.854,
-    this.secondTopOffset = -18.6,
-    this.secondSlant = 0.061,
-    this.secondDim = 0.44,
+    this.secondWidthFactor = 0.845,
+    this.secondTopOffset = -18.1,
+    this.secondSlant = 0.052,
+    this.secondDim = 0.40,
     this.secondRadius = AppRadius.card,
 
+    this.showThirdCard = false,
     this.thirdWidthFactor = 0.685,
     this.thirdTopOffset = -35.7,
     this.thirdSlant = -0.0105,
@@ -949,15 +875,16 @@ class DeckStyleConfig {
     frontRadius = AppRadius.card;
 
     horizontalPadding = AppSizes.cardSide;
-    topGap = 3.0;
+    topGap = 0.5;
     bottomBarHeight = AppSizes.tabBar;
 
-    secondWidthFactor = 0.854;
-    secondTopOffset = -18.6;
-    secondSlant = 0.061;
-    secondDim = 0.44;
+    secondWidthFactor = 0.845;
+    secondTopOffset = -18.1;
+    secondSlant = 0.052;
+    secondDim = 0.40;
     secondRadius = AppRadius.card;
 
+    showThirdCard = false;
     thirdWidthFactor = 0.685;
     thirdTopOffset = -35.7;
     thirdSlant = -0.0105;
@@ -981,6 +908,7 @@ DeckStyleConfig(
   secondSlant: ${secondSlant.toStringAsFixed(3)},
   secondDim: ${secondDim.toStringAsFixed(2)},
   secondRadius: ${secondRadius.toStringAsFixed(1)},
+  showThirdCard: $showThirdCard,
   thirdWidthFactor: ${thirdWidthFactor.toStringAsFixed(2)},
   thirdTopOffset: ${thirdTopOffset.toStringAsFixed(1)},
   thirdSlant: ${thirdSlant.toStringAsFixed(3)},
@@ -1113,6 +1041,40 @@ class PhotoPreloader {
   }
 }
 
+/// Lets a scrolling list fade out at its ends, so it does not stop at a hard
+/// line under the header.
+class _EdgeFade extends StatelessWidget {
+  final double top;
+  final double bottom;
+  final Widget child;
+  const _EdgeFade({this.top = 10, this.bottom = 0, required this.child});
+
+  @override
+  Widget build(BuildContext context) => ShaderMask(
+    blendMode: BlendMode.dstIn,
+    shaderCallback: (bounds) {
+      final height = math.max(1.0, bounds.height);
+      return LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          top > 0 ? Colors.transparent : Colors.black,
+          Colors.black,
+          Colors.black,
+          bottom > 0 ? Colors.transparent : Colors.black,
+        ],
+        stops: [
+          0,
+          (top / height).clamp(0.0, 0.5),
+          (1 - bottom / height).clamp(0.5, 1.0),
+          1,
+        ],
+      ).createShader(bounds);
+    },
+    child: child,
+  );
+}
+
 // ---------------------------------------------------------------------------
 // App state shared by the four tabs
 // ---------------------------------------------------------------------------
@@ -1170,6 +1132,7 @@ class SafeSpaceStore extends ChangeNotifier {
     ..._discoverProfiles,
   ];
   final DeckStyleConfig deckStyle = DeckStyleConfig();
+
   final List<ChatThread> threads = [];
 
   /// Everyone the user has chosen, matches included, in the order chosen.
@@ -1395,14 +1358,22 @@ class SmartProfileImage extends StatelessWidget {
   final String url;
   final List<Color> fallbackGradient;
   final Size? layoutSize;
-  final Alignment alignment;
+
+  /// The point to frame around, and how far down the frame it should sit.
+  final Offset focus;
+  final double focusAt;
+
+  /// Above 1 moves in closer, for small round photos.
+  final double zoom;
 
   const SmartProfileImage({
     super.key,
     required this.url,
     required this.fallbackGradient,
     this.layoutSize,
-    this.alignment = Alignment.topCenter,
+    this.focus = const Offset(0.5, 0.5),
+    this.focusAt = 0.42,
+    this.zoom = 1,
   });
 
   @override
@@ -1411,13 +1382,12 @@ class SmartProfileImage extends StatelessWidget {
     Widget photo = const SizedBox.expand();
 
     if (url.isNotEmpty) {
-      photo = ValueListenableBuilder<int>(
+      final picture = ValueListenableBuilder<int>(
         valueListenable: PhotoPreloader.instance.revisionOf(url),
         builder: (context, revision, _) => Image(
           key: ValueKey(revision),
           image: PhotoPreloader.providerFor(url),
           fit: BoxFit.cover,
-          alignment: alignment,
           width: double.infinity,
           height: double.infinity,
           gaplessPlayback: true,
@@ -1441,6 +1411,32 @@ class SmartProfileImage extends StatelessWidget {
             ),
           ),
         ),
+      );
+      photo = LayoutBuilder(
+        builder: (_, box) {
+          final width =
+              math.max(box.maxWidth, box.maxHeight * _photoAspect) * zoom;
+          final height = width / _photoAspect;
+          final double left = (focus.dx * width - box.maxWidth / 2).clamp(
+            0.0,
+            math.max<double>(0.0, width - box.maxWidth),
+          );
+          final double top = (focus.dy * height - box.maxHeight * focusAt).clamp(
+            0.0,
+            math.max<double>(0.0, height - box.maxHeight),
+          );
+          return Stack(
+            children: [
+              Positioned(
+                left: -left,
+                top: -top,
+                width: width,
+                height: height,
+                child: picture,
+              ),
+            ],
+          );
+        },
       );
     }
 
@@ -1519,30 +1515,49 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
         if (!didPop) store.goTo(HomeTab.marriage);
       },
       child: Scaffold(
-        backgroundColor: Colors.grey,
-        // The home card runs down behind the tab icons. Other pages stop above.
+        backgroundColor: AppColors.background,
+        // Pages run down behind the tab icons.
         extendBody: true,
-        body: SafeArea(
-          bottom: false,
-          child: IndexedStack(
-            index: store.tab.index,
-            sizing: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              for (final tab in HomeTab.values)
-                if (!_opened.contains(tab))
-                  const SizedBox.shrink()
-                else if (tab == HomeTab.marriage)
-                  _pageFor(tab)
-                else
-                  SafeArea(top: false, child: _pageFor(tab)),
-            ],
-          ),
+        body: Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.none,
+          children: [
+            IndexedStack(
+              index: store.tab.index,
+              sizing: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                for (final tab in HomeTab.values)
+                  if (!_opened.contains(tab))
+                    const SizedBox.shrink()
+                  else if (tab == HomeTab.marriage)
+                    SafeArea(bottom: false, child: _pageFor(tab))
+                  else
+                    _pageFor(tab),
+              ],
+            ),
+            // Home has its own. Elsewhere lists blur away behind the icons.
+            if (store.tab != HomeTab.marriage) const _TabsBlur(),
+          ],
         ),
         bottomNavigationBar: _BottomTabs(store: store),
       ),
     );
   }
+}
+
+class _TabsBlur extends StatelessWidget {
+  const _TabsBlur();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: SizedBox(
+      height: MediaQuery.paddingOf(context).bottom + 34,
+      width: double.infinity,
+      child: const IgnorePointer(child: _ProgressiveBlur()),
+    ),
+  );
 }
 
 /// Space from the centre line of the tab icons to the top of their touch area.
@@ -1567,28 +1582,24 @@ class _BottomTabs extends StatelessWidget {
       required bool selected,
       required VoidCallback onTap,
       int badge = 0,
-    }) => Expanded(
-      child: _DockIconButton(
-        shape: shape,
-        label: label,
-        selected: selected,
-        // The home page stays clean, as in the design.
-        badgeCount: onHome ? 0 : badge,
-        centreLine: centreLine,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-      ),
+    }) => _DockIconButton(
+      shape: shape,
+      label: label,
+      selected: selected,
+      // The home page stays clean, as in the design.
+      badgeCount: onHome ? 0 : badge,
+      centreLine: centreLine,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
     );
 
     return SizedBox(
       height: centreLine + _tabReach,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.pagePadding),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      child: LayoutBuilder(
+        builder: (_, constraints) {
+          final items = [
             item(
               shape: starShape,
               label: 'Liked you',
@@ -1621,8 +1632,22 @@ class _BottomTabs extends StatelessWidget {
               badge: store.unreadMessages,
               onTap: () => store.goTo(HomeTab.chats),
             ),
-          ],
-        ),
+          ];
+          return Stack(
+            children: [
+              for (final (index, item) in items.indexed)
+                Positioned(
+                  left:
+                  AppSizes.tabCentres[index] * constraints.maxWidth -
+                      AppSizes.tabTouch / 2,
+                  width: AppSizes.tabTouch,
+                  top: 0,
+                  bottom: 0,
+                  child: item,
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1672,10 +1697,19 @@ class SafeSpaceTopBar extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: AppSizes.pagePadding),
-                    child: _RoundPhoto(
-                      photo: _signedInUser.photos.first,
-                      size: AppSizes.topAvatar,
+                    padding: const EdgeInsets.only(left: AppSizes.topSide),
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1B1B1B),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(1.25),
+                        child: _RoundPhoto(
+                          photo: _signedInUser.photos.first,
+                          size: AppSizes.topAvatar - 2.5,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1720,30 +1754,34 @@ class _PicksBookmark extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             const Positioned(
-              right: AppSizes.pagePadding,
-              top: (AppSizes.topBar - AppSizes.bookmark) / 2 + 4,
+              right: 27.5,
+              top: AppSizes.topBar / 2 - 3,
               child: CustomPaint(
-                size: Size.square(AppSizes.bookmark),
+                size: AppSizes.bookmark,
                 painter: _BookmarkPainter(),
               ),
             ),
             Positioned(
-              right: AppSizes.pagePadding + AppSizes.bookmark * 0.46,
-              top: (AppSizes.topBar - AppSizes.bookmark) / 2 - 4,
+              right: 30,
+              top: AppSizes.topBar / 2 - 11,
               child: Container(
-                height: 20,
-                alignment: Alignment.center,
+                height: AppSizes.picksBadge,
+                constraints: const BoxConstraints(minWidth: 29),
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 decoration: BoxDecoration(
                   color: AppColors.pink,
-                  // The black edge cuts the badge out of the bookmark.
-                  border: Border.all(color: AppColors.background, width: 1.5),
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
-                child: Text(
-                  '$count/${math.max(_places, count)}',
-                  textScaler: TextScaler.noScaling,
-                  style: AppText.badge.copyWith(height: 1),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    '$count/${math.max(_places, count)}',
+                    textScaler: TextScaler.noScaling,
+                    style: AppText.badge.copyWith(
+                      height: 1,
+                      fontWeight: AppFont.medium,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1754,31 +1792,41 @@ class _PicksBookmark extends StatelessWidget {
   }
 }
 
+/// Bookmark outline with a gap around the badge that sits on its corner.
 class _BookmarkPainter extends CustomPainter {
   const _BookmarkPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Drawn on a 15 by 16 grid, centred and scaled to the size given.
-    final scale = size.height / 16;
-    canvas.translate((size.width - 15 * scale) / 2, 0);
-    canvas.scale(scale);
+    final gap = RRect.fromRectAndRadius(
+      // The badge ends 2.5 before the bookmark does, and starts 8 above it.
+      Rect.fromLTRB(-40, -8, size.width - 2.5, AppSizes.picksBadge - 8),
+      const Radius.circular(AppSizes.picksBadge / 2),
+    ).inflate(1.8);
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(const Rect.fromLTRB(-60, -40, 60, 60))
+        ..addRRect(gap),
+    );
+    // Drawn on a 15 by 16 grid.
+    canvas.scale(size.width / 15, size.height / 16);
     const corner = Radius.circular(2.5);
     canvas.drawPath(
       Path()
-        ..moveTo(1.2, 14.4)
-        ..lineTo(1.2, 3.5)
-        ..arcToPoint(const Offset(3.7, 1), radius: corner)
-        ..lineTo(11.3, 1)
-        ..arcToPoint(const Offset(13.8, 3.5), radius: corner)
-        ..lineTo(13.8, 14.4)
-        ..lineTo(8.4, 11.6)
-        ..quadraticBezierTo(7.5, 11.1, 6.6, 11.6)
+        ..moveTo(1, 15)
+        ..lineTo(1, 3.5)
+        ..arcToPoint(const Offset(3.5, 1), radius: corner)
+        ..lineTo(11.5, 1)
+        ..arcToPoint(const Offset(14, 3.5), radius: corner)
+        ..lineTo(14, 15)
+        ..lineTo(8.5, 11.9)
+        ..quadraticBezierTo(7.5, 11.3, 6.5, 11.9)
         ..close(),
       Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3
+        ..strokeWidth = 1.6
         ..strokeJoin = StrokeJoin.round,
     );
   }
@@ -1907,6 +1955,7 @@ class _CollapsingTabPageState extends State<_CollapsingTabPage>
           floating: true,
           delegate: _StickyHeaderDelegate(
             tickers: this,
+            topInset: MediaQuery.paddingOf(context).top,
             title: widget.title,
             sticky: widget.sticky,
             stickyHeight: widget.stickyHeight,
@@ -1921,9 +1970,12 @@ class _CollapsingTabPageState extends State<_CollapsingTabPage>
 }
 
 class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
-  static const double _barHeight = AppSizes.topBar;
+  static const double _barHeight = AppSizes.topBar + 8;
 
   final TickerProvider tickers;
+
+  /// Height of the phone's status bar, which the header also covers.
+  final double topInset;
   final String title;
   final Widget sticky;
   final double stickyHeight;
@@ -1932,6 +1984,7 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   const _StickyHeaderDelegate({
     required this.tickers,
+    required this.topInset,
     required this.title,
     required this.sticky,
     required this.stickyHeight,
@@ -1940,10 +1993,10 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get maxExtent => _barHeight + stickyHeight + collapsingHeight;
+  double get maxExtent => topInset + _barHeight + stickyHeight + collapsingHeight;
 
   @override
-  double get minExtent => stickyHeight;
+  double get minExtent => topInset + stickyHeight;
 
   @override
   TickerProvider get vsync => tickers;
@@ -1967,11 +2020,12 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     // 0 is fully open. 1 leaves only the sticky part.
     final t = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
-    final fade = (1 - t * 1.5).clamp(0.0, 1.0);
+    final fade = (1 - t * 2.5).clamp(0.0, 1.0);
+    final covers = overlapsContent || shrinkOffset > maxExtent - minExtent + 1;
 
     return ClipRect(
-      child: ColoredBox(
-        color: Colors.black,
+      child: _HeaderGlass(
+        active: covers,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -1989,23 +2043,26 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
             Positioned(
               left: 0,
               right: 0,
-              top: -_barHeight * t,
+              top: topInset - _barHeight * t,
               height: _barHeight,
               child: IgnorePointer(
                 ignoring: t > 0.5,
                 child: Opacity(
                   opacity: fade,
-                  child: SafeSpaceTopBar(title: _TabTitle(title)),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: SafeSpaceTopBar(title: _TabTitle(title)),
+                  ),
                 ),
               ),
             ),
-            // Painted last, so the filters slide away behind it.
+            // Painted last. The filters have faded before they reach it.
             Positioned(
               left: 0,
               right: 0,
-              top: _barHeight * (1 - t),
+              top: topInset + _barHeight * (1 - t),
               height: stickyHeight,
-              child: ColoredBox(color: Colors.black, child: sticky),
+              child: sticky,
             ),
           ],
         ),
@@ -2015,6 +2072,29 @@ class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_StickyHeaderDelegate oldDelegate) => true;
+}
+
+/// Clear while the page is at the top. Turns to dark glass once people scroll
+/// under the header.
+class _HeaderGlass extends StatelessWidget {
+  final bool active;
+  final Widget child;
+  const _HeaderGlass({required this.active, required this.child});
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: active ? 1 : 0),
+    duration: const Duration(milliseconds: 180),
+    child: child,
+    builder: (_, amount, child) => BackdropFilter(
+      enabled: amount > 0,
+      filter: ui.ImageFilter.blur(sigmaX: 22 * amount, sigmaY: 22 * amount),
+      child: ColoredBox(
+        color: Colors.black.withValues(alpha: 0.45 * amount),
+        child: child,
+      ),
+    ),
+  );
 }
 
 /// Shows a changed list from its first person.
@@ -2050,8 +2130,9 @@ class _RoundPhoto extends StatelessWidget {
         child: SmartProfileImage(
           url: photo.url,
           fallbackGradient: photo.fallbackGradient,
-          // Brings the face to the middle of the circle.
-          alignment: const Alignment(0, -0.6),
+          focus: photo.focus,
+          focusAt: 0.5,
+          zoom: 1.3,
         ),
       ),
     );
@@ -2341,7 +2422,8 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
 
   void _onPanStart(DragStartDetails details) {
     // Catch a card that is still springing back.
-    if (!_isAnimatingOut) _animController.stop();
+    if (_isAnimatingOut) return;
+    _animController.stop();
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
@@ -2480,8 +2562,8 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     );
   }
 
-  /// The resting places in the stack: front, second, third, and one hidden
-  /// place behind the third where the next card waits.
+  /// The resting places in the stack: front, second, the third if it is switched
+  /// on, and one hidden place where the next card waits.
   List<_DeckPose> _restingPoses({
     required double deckW,
     required double frontW,
@@ -2513,8 +2595,18 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
         dim: _cfg.secondDim,
         radius: _cfg.secondRadius,
       ),
-      third(_cfg.thirdDim),
-      third(1),
+      if (_cfg.showThirdCard) ...[
+        third(_cfg.thirdDim),
+        third(1),
+      ] else
+      // The next card waits out of sight, straight behind the front one.
+        _DeckPose(
+          width: fit(deckW * _cfg.secondWidthFactor * 0.92),
+          top: frontTop + 8,
+          slant: 0,
+          dim: _cfg.secondDim,
+          radius: _cfg.secondRadius,
+        ),
     ];
   }
 
@@ -2917,18 +3009,18 @@ class _PicksPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
+        width: AppSizes.picksWidth,
         height: AppSizes.picksPill,
         child: _Glass(
           radius: AppSizes.picksPill / 2,
           // The photo behind is already fully blurred here.
-          tint: const Color(0xFF141014).withValues(alpha: 0.44),
+          tint: const Color(0xFF1C161C).withValues(alpha: 0.26),
           blur: 0,
           edge: 0.5,
           presence: presence,
           child: Padding(
-            padding: EdgeInsets.only(left: shown.isEmpty ? 16 : 4, right: 14),
+            padding: EdgeInsets.only(left: shown.isEmpty ? 18 : 4, right: 15),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 if (shown.isNotEmpty) ...[
                   SizedBox(
@@ -2944,35 +3036,37 @@ class _PicksPill extends StatelessWidget {
                             child: Container(
                               width: _photo,
                               height: _photo,
-                              padding: const EdgeInsets.all(2),
+                              padding: const EdgeInsets.all(1.5),
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: Color(0xFF1C1A1C),
                               ),
                               child: _RoundPhoto(
                                 photo: shown[k].photos.first,
-                                size: _photo - 4,
+                                size: _photo - 3,
                               ),
                             ),
                           ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 10.5),
                 ],
-                Flexible(
+                Expanded(
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.label,
+                    style: AppText.cardDetail.copyWith(
+                      fontWeight: AppFont.medium,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 9),
                 const Icon(
                   Icons.arrow_forward_rounded,
                   size: AppSizes.iconSmall,
-                  color: AppColors.textMuted,
+                  color: Color(0x47FFFFFF),
                 ),
               ],
             ),
@@ -3220,53 +3314,65 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
                           ),
                           const SizedBox(height: 12),
                           const _SectionLabel('3rd Card Behind (Index 2)'),
-                          _TuningSlider(
-                            label: 'Width %',
-                            value: cfg.thirdWidthFactor,
-                            min: 0.50,
-                            max: 0.98,
-                            display:
-                            '${(cfg.thirdWidthFactor * 100).round()}%',
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Show third card',
+                              style: AppText.body,
+                            ),
+                            value: cfg.showThirdCard,
                             onChanged: (v) =>
-                                update(() => cfg.thirdWidthFactor = v),
+                                update(() => cfg.showThirdCard = v),
                           ),
-                          _TuningSlider(
-                            label: 'Raise / Lower',
-                            value: cfg.thirdTopOffset,
-                            min: -65,
-                            max: 10,
-                            display:
-                            '${cfg.thirdTopOffset.toStringAsFixed(0)} px',
-                            onChanged: (v) =>
-                                update(() => cfg.thirdTopOffset = v),
-                          ),
-                          _TuningSlider(
-                            label: 'Slant',
-                            value: cfg.thirdSlant,
-                            min: -0.16,
-                            max: 0.16,
-                            display:
-                            '${(cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
-                            onChanged: (v) =>
-                                update(() => cfg.thirdSlant = v),
-                          ),
-                          _TuningSlider(
-                            label: 'Dim Overlay',
-                            value: cfg.thirdDim,
-                            min: 0.0,
-                            max: 0.9,
-                            display: '${(cfg.thirdDim * 100).round()}%',
-                            onChanged: (v) => update(() => cfg.thirdDim = v),
-                          ),
-                          _TuningSlider(
-                            label: 'Corner Radius',
-                            value: cfg.thirdRadius,
-                            min: 12,
-                            max: 48,
-                            display: '${cfg.thirdRadius.round()} px',
-                            onChanged: (v) =>
-                                update(() => cfg.thirdRadius = v),
-                          ),
+                          if (cfg.showThirdCard) ...[
+                            _TuningSlider(
+                              label: 'Width %',
+                              value: cfg.thirdWidthFactor,
+                              min: 0.50,
+                              max: 0.98,
+                              display:
+                              '${(cfg.thirdWidthFactor * 100).round()}%',
+                              onChanged: (v) =>
+                                  update(() => cfg.thirdWidthFactor = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Raise / Lower',
+                              value: cfg.thirdTopOffset,
+                              min: -65,
+                              max: 10,
+                              display:
+                              '${cfg.thirdTopOffset.toStringAsFixed(0)} px',
+                              onChanged: (v) =>
+                                  update(() => cfg.thirdTopOffset = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Slant',
+                              value: cfg.thirdSlant,
+                              min: -0.16,
+                              max: 0.16,
+                              display:
+                              '${(cfg.thirdSlant * 180 / math.pi).toStringAsFixed(1)}°',
+                              onChanged: (v) =>
+                                  update(() => cfg.thirdSlant = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Dim Overlay',
+                              value: cfg.thirdDim,
+                              min: 0.0,
+                              max: 0.9,
+                              display: '${(cfg.thirdDim * 100).round()}%',
+                              onChanged: (v) => update(() => cfg.thirdDim = v),
+                            ),
+                            _TuningSlider(
+                              label: 'Corner Radius',
+                              value: cfg.thirdRadius,
+                              min: 12,
+                              max: 48,
+                              display: '${cfg.thirdRadius.round()} px',
+                              onChanged: (v) =>
+                                  update(() => cfg.thirdRadius = v),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -3541,6 +3647,7 @@ class SafeSpaceProfileCard extends StatelessWidget {
                   url: photo?.url ?? '',
                   fallbackGradient:
                   photo?.fallbackGradient ?? profile.accentGradient,
+                  focus: photo?.focus ?? const Offset(0.5, 0.42),
                   layoutSize: photoSize,
                 ),
                 // A light shade so white text also reads on bright photos.
@@ -3550,8 +3657,8 @@ class SafeSpaceProfileCard extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.30),
-                        Colors.black.withValues(alpha: 0.16),
+                        Colors.black.withValues(alpha: 0.24),
+                        Colors.black.withValues(alpha: 0.14),
                         Colors.transparent,
                       ],
                       stops: const [0.0, 0.14, 0.26],
@@ -3589,22 +3696,22 @@ class SafeSpaceProfileCard extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: '${profile.age}',
-                      style: const TextStyle(fontWeight: AppFont.regular),
+                      style: const TextStyle(fontWeight: AppFont.light),
                     ),
                   ],
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.display,
+                style: AppText.cardName,
               ),
             ),
             if (profile.isVerified) ...[
-              const SizedBox(width: 6),
-              const _VerifiedBadge(size: AppSizes.verifiedLarge),
+              const SizedBox(width: 4),
+              const _VerifiedBadge(size: AppSizes.cardVerified),
             ],
           ],
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 2.5),
         Row(
           children: [
             ClipRRect(
@@ -3625,7 +3732,7 @@ class SafeSpaceProfileCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 6.5),
             Flexible(
               // Shrinks a little on narrow phones instead of being cut off.
               child: FittedBox(
@@ -3634,23 +3741,23 @@ class SafeSpaceProfileCard extends StatelessWidget {
                 child: Text(
                   '${profile.compatibilityPercent}% MATCH / ${profile.marriageTimeline}',
                   maxLines: 1,
-                  style: AppText.caption,
+                  style: AppText.cardCaption,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 9.5),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 3.5,
+          runSpacing: 4,
           children: [
             _detail(
               leading: flag.isEmpty
                   ? null
                   : Text(
                 flag,
-                style: AppText.detail.copyWith(height: 1),
+                style: const TextStyle(fontSize: 13, height: 1),
               ),
               label: profile.locationBadge.replaceAll('·', '•'),
             ),
@@ -3658,7 +3765,7 @@ class SafeSpaceProfileCard extends StatelessWidget {
               _detail(
                 leading: BrandGlyph(
                   dropShape,
-                  height: 11,
+                  height: 8.5,
                   color: AppColors.text,
                 ),
                 label: profile.genotype,
@@ -3671,11 +3778,11 @@ class SafeSpaceProfileCard extends StatelessWidget {
 
   Widget _detail({Widget? leading, required String label}) => _Glass(
     radius: AppSizes.cardPill / 2,
-    tint: Colors.black.withValues(alpha: 0.40),
+    tint: Colors.black.withValues(alpha: 0.36),
     child: SizedBox(
       height: AppSizes.cardPill,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9),
+        padding: const EdgeInsets.only(left: 10, right: 16),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -3684,7 +3791,9 @@ class SafeSpaceProfileCard extends StatelessWidget {
               label,
               maxLines: 1,
               softWrap: false,
-              style: AppText.detail,
+              style: AppText.cardDetail.copyWith(
+                color: Colors.white.withValues(alpha: 0.84),
+              ),
             ),
           ],
         ),
@@ -3724,10 +3833,6 @@ class _FooterFacts {
 class _DeckFooter extends StatelessWidget {
   /// Height above the line where the card ends.
   static const double reach = AppSizes.blurHeight;
-
-  /// Where the INTRO line and the heart start, above "View my picks".
-  static const double _abovePicks =
-      AppSizes.picksLift + AppSizes.picksPill + 10;
 
   final _FooterFacts current;
   final _FooterFacts next;
@@ -3778,12 +3883,12 @@ class _DeckFooter extends StatelessWidget {
         ),
         Positioned(
           left: sidePadding + AppSizes.cardInset,
-          bottom: centreLine + _abovePicks + 2,
+          bottom: centreLine + AppSizes.introLift,
           child: IgnorePointer(child: _status()),
         ),
         Positioned(
           right: sidePadding + AppSizes.cardInset,
-          bottom: centreLine + _abovePicks,
+          bottom: centreLine + AppSizes.heartLift,
           child: _heart(),
         ),
         Positioned(
@@ -3821,8 +3926,8 @@ class _DeckFooter extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: _Glass(
               radius: AppSizes.likesPill / 2,
-              tint: Colors.white.withValues(alpha: 0.80),
-              blur: 0,
+              tint: Colors.white.withValues(alpha: 0.78),
+              blur: 10,
               presence: pillPresence,
               child: SizedBox(
                 height: AppSizes.likesPill,
@@ -3839,7 +3944,7 @@ class _DeckFooter extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         Padding(
-          padding: const EdgeInsets.only(left: 2),
+          padding: const EdgeInsets.only(left: 4.5),
           child: Opacity(opacity: presence, child: _intro()),
         ),
       ],
@@ -3847,7 +3952,7 @@ class _DeckFooter extends StatelessWidget {
   }
 
   Widget _pillLabel((String, String) pill) => Padding(
-    padding: const EdgeInsets.only(left: 11, right: 9),
+    padding: const EdgeInsets.only(left: 11, right: 8.5),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -3858,14 +3963,14 @@ class _DeckFooter extends StatelessWidget {
             maxLines: 1,
             softWrap: false,
             overflow: TextOverflow.ellipsis,
-            style: AppText.label.copyWith(
-              fontSize: AppFontSize.detail,
+            style: AppText.cardDetail.copyWith(
+              fontWeight: AppFont.medium,
               color: Colors.black,
             ),
           ),
         ),
-        const SizedBox(width: 6),
-        Text(pill.$2, style: AppText.detail.copyWith(height: 1)),
+        const SizedBox(width: 7),
+        Text(pill.$2, style: const TextStyle(fontSize: 13.5, height: 1)),
       ],
     ),
   );
@@ -3875,8 +3980,10 @@ class _DeckFooter extends StatelessWidget {
       value,
       maxLines: 1,
       softWrap: false,
-      style: AppText.caption.copyWith(
+      style: AppText.cardCaption.copyWith(
+        fontWeight: AppFont.medium,
         letterSpacing: 0.6,
+        color: Colors.white.withValues(alpha: 0.80),
         shadows: const [Shadow(color: Color(0x59000000), blurRadius: 6)],
       ),
     );
@@ -3926,12 +4033,12 @@ class _DeckFooter extends StatelessWidget {
             child: _Glass(
               radius: AppSizes.heartButton / 2,
               tint: Color.lerp(
-                Colors.white.withValues(alpha: 0.15),
+                Colors.white.withValues(alpha: 0.13),
                 AppColors.pink.withValues(alpha: 0.72),
                 liked.clamp(0.0, 1.0),
               )!,
               blur: 12,
-              edge: 0.9,
+              edge: 0.75,
               presence: presence,
               child: Center(
                 child: BrandGlyph(
@@ -4008,9 +4115,21 @@ class _Blend extends StatelessWidget {
 class _ProgressiveBlur extends StatelessWidget {
   /// Blur, where it starts and where it is complete, as shares of the height.
   static const List<(double, double, double)> _steps = [
-    (2.5, 0.00, 0.34),
-    (9, 0.14, 0.54),
-    (28, 0.36, 0.82),
+    (3, 0.00, 0.24),
+    (10, 0.08, 0.38),
+    (28, 0.22, 0.60),
+  ];
+
+  /// How dark it gets, and at which share of the height.
+  static const List<(double, double)> _dim = [
+    (0.00, 0.00),
+    (0.08, 0.12),
+    (0.30, 0.28),
+    (0.50, 0.45),
+    (0.62, 0.60),
+    (0.72, 0.72),
+    (0.84, 0.84),
+    (0.94, 1.00),
   ];
 
   final double strength;
@@ -4048,10 +4167,20 @@ class _ProgressiveBlur extends StatelessWidget {
                   ),
                 ),
               ),
-            // A soft dim keeps white text and icons readable on bright photos.
+            // The photo's own colour, sinking towards black at the very bottom.
             Positioned.fill(
-              child: CustomPaint(
-                painter: _EasedFadePainter(strength: strength * 0.48, end: 0.80),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      for (final (alpha, _) in _dim)
+                        Colors.black.withValues(alpha: alpha * strength),
+                    ],
+                    stops: [for (final (_, at) in _dim) at],
+                  ),
+                ),
               ),
             ),
           ],
@@ -4074,7 +4203,7 @@ class _EasedFadePainter extends CustomPainter {
   const _EasedFadePainter({
     required this.strength,
     required this.end,
-    this.blendMode = BlendMode.srcOver,
+    required this.blendMode,
   });
 
   @override
@@ -4233,9 +4362,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
         : null;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -4256,7 +4385,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(right: 16),
               child: Chip(
-                backgroundColor: AppColors.surface,
+                backgroundColor: AppColors.panel,
                 side: BorderSide.none,
                 label: Text(
                   '${p.compatibilityPercent}% Match',
@@ -4266,7 +4395,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
             ),
         ],
       ),
-      body: CustomScrollView(
+      body: _EdgeFade(top: 6, bottom: 14, child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverPadding(
@@ -4289,6 +4418,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                               url: activePhoto?.url ?? '',
                               fallbackGradient: activePhoto?.fallbackGradient ??
                                   p.accentGradient,
+                              focus: activePhoto?.focus ?? const Offset(0.5, 0.42),
                             ),
                             DecoratedBox(
                               decoration: BoxDecoration(
@@ -4340,7 +4470,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
 
                 const SizedBox(height: 14),
 
-                if (p.photos.isNotEmpty)
+                if (p.photos.length > 1)
                   SizedBox(
                     height: 76,
                     child: ListView.separated(
@@ -4367,6 +4497,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                               child: SmartProfileImage(
                                 url: photo.url,
                                 fallbackGradient: photo.fallbackGradient,
+                                focus: photo.focus,
                               ),
                             ),
                           ),
@@ -4380,7 +4511,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSizes.panelPadding),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.panel,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                   ),
                   child: Column(
@@ -4447,7 +4578,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSizes.panelPadding),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.panel,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                   ),
                   child: Column(
@@ -4490,7 +4621,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSizes.panelPadding),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: AppColors.panel,
                     borderRadius: BorderRadius.circular(AppRadius.panel),
                   ),
                   child: Column(
@@ -4535,7 +4666,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(AppSizes.panelPadding),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
+                        color: AppColors.panel,
                         borderRadius: BorderRadius.circular(AppRadius.panel),
                       ),
                       child: Column(
@@ -4559,7 +4690,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
             ),
           ),
         ],
-      ),
+      )),
       // Hidden where there is nothing to decide: your own preview and chats.
       bottomNavigationBar: widget.onLike == null && widget.onPass == null
           ? null
@@ -4678,6 +4809,7 @@ class ProfileTile extends StatelessWidget {
                     SmartProfileImage(
                       url: photo.url,
                       fallbackGradient: photo.fallbackGradient,
+                      focus: photo.focus,
                     ),
                     DecoratedBox(
                       decoration: BoxDecoration(
@@ -4927,7 +5059,12 @@ class _DiscoverTabState extends State<DiscoverTab> {
         ),
       )
           : SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.paddingOf(context).bottom + 12,
+        ),
         sliver: SliverGrid.builder(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 240,
@@ -5070,7 +5207,12 @@ class _LikedYouTabState extends State<LikedYouTab> {
         ),
       )
           : SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.paddingOf(context).bottom + 12,
+        ),
         sliver: SliverGrid.builder(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 240,
@@ -5216,66 +5358,73 @@ class ChatsTab extends StatelessWidget {
 
     return Column(
       children: [
+        SizedBox(height: MediaQuery.paddingOf(context).top),
         const SafeSpaceTopBar(title: _TabTitle('Chats')),
+        const SizedBox(height: 6),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.only(top: 10, bottom: 12),
-            children: [
-              if (newMatches.isNotEmpty) ...[
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: _SectionLabel('New matches'),
-                ),
-                SizedBox(
-                  height: AppSizes.matchPhoto + 40,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: newMatches.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 14),
-                    itemBuilder: (context, index) {
-                      final thread = newMatches[index];
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => openChat(Navigator.of(context), thread),
-                        child: SizedBox(
-                          width: AppSizes.matchPhoto + 8,
-                          child: Column(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(2.5),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.mint,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: _RoundPhoto(
-                                  photo: thread.profile.photos.first,
-                                  size: AppSizes.matchPhoto,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                thread.profile.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.detail,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+          child: _EdgeFade(
+            child: ListView(
+              padding: EdgeInsets.only(
+                top: 12,
+                bottom: MediaQuery.paddingOf(context).bottom + 12,
+              ),
+              children: [
+                if (newMatches.isNotEmpty) ...[
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: _SectionLabel('New matches'),
                   ),
-                ),
-                const SizedBox(height: 10),
+                  SizedBox(
+                    height: AppSizes.matchPhoto + 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: newMatches.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 14),
+                      itemBuilder: (context, index) {
+                        final thread = newMatches[index];
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => openChat(Navigator.of(context), thread),
+                          child: SizedBox(
+                            width: AppSizes.matchPhoto + 8,
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(2.5),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.mint,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: _RoundPhoto(
+                                    photo: thread.profile.photos.first,
+                                    size: AppSizes.matchPhoto,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  thread.profile.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.detail,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                if (active.isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: _SectionLabel('Conversations'),
+                  ),
+                for (final thread in active) _ConversationRow(thread: thread),
               ],
-              if (active.isNotEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: _SectionLabel('Conversations'),
-                ),
-              for (final thread in active) _ConversationRow(thread: thread),
-            ],
+            ),
           ),
         ),
       ],
@@ -5407,9 +5556,9 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     final messages = widget.thread.messages;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleSpacing: 0,
@@ -5440,16 +5589,18 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
         child: Column(
           children: [
             Expanded(
-              child: messages.isEmpty
-                  ? _ChatOpeners(profile: profile, onChoose: _useOpener)
-                  : ListView.builder(
-                reverse: true,
-                keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                itemCount: messages.length,
-                itemBuilder: (_, index) => _MessageBubble(
-                  message: messages[messages.length - 1 - index],
+              child: _EdgeFade(
+                child: messages.isEmpty
+                    ? _ChatOpeners(profile: profile, onChoose: _useOpener)
+                    : ListView.builder(
+                  reverse: true,
+                  keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  itemCount: messages.length,
+                  itemBuilder: (_, index) => _MessageBubble(
+                    message: messages[messages.length - 1 - index],
+                  ),
                 ),
               ),
             ),
@@ -5515,7 +5666,7 @@ class _MessageBubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.76,
         ),
         decoration: BoxDecoration(
-          color: mine ? AppColors.mint : const Color(0xFF232326),
+          color: mine ? AppColors.mint : AppColors.bubble,
           borderRadius: BorderRadius.circular(AppRadius.bubble),
         ),
         child: Column(
@@ -5575,7 +5726,7 @@ class _ChatOpeners extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Material(
-                  color: AppColors.surface,
+                  color: AppColors.panel,
                   borderRadius: BorderRadius.circular(AppRadius.field),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
@@ -5635,9 +5786,9 @@ class MyProfileScreen extends StatelessWidget {
     final me = store.me;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -5652,7 +5803,7 @@ class MyProfileScreen extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: ListView(
+        child: _EdgeFade(top: 10, child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
           children: [
             Center(child: _RoundPhoto(photo: me.photos.first, size: AppSizes.profilePhoto)),
@@ -5758,6 +5909,7 @@ class MyProfileScreen extends StatelessWidget {
                       child: SmartProfileImage(
                         url: me.photos[index].url,
                         fallbackGradient: me.photos[index].fallbackGradient,
+                        focus: me.photos[index].focus,
                       ),
                     ),
                   ),
@@ -5801,7 +5953,7 @@ class MyProfileScreen extends StatelessWidget {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -5821,7 +5973,7 @@ class _ProfileCount extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: AppColors.surface,
+        color: AppColors.panel,
         borderRadius: BorderRadius.circular(AppRadius.tile),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -5858,7 +6010,7 @@ class _ProfilePanel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: AppColors.surface,
+        color: AppColors.panel,
         borderRadius: BorderRadius.circular(AppRadius.panel),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
@@ -6016,6 +6168,7 @@ class _PicksSheet extends StatelessWidget {
                           child: SmartProfileImage(
                             url: pick.photos.first.url,
                             fallbackGradient: pick.photos.first.fallbackGradient,
+                            focus: pick.photos.first.focus,
                           ),
                         ),
                       ),
