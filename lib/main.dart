@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
-void main() {
+import 'safespace_brand.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -16,9 +19,10 @@ void main() {
   );
   // Start downloading the first cards before the first frame is drawn.
   PhotoPreloader.instance.warm([
-    for (final profile in _deckProfiles.take(4)) profile.photos.first.url,
+    for (final profile in _deckFromStart()) profile.photos.first.url,
     _signedInUser.photos.first.url,
   ]);
+  await loadBrandFont();
   runApp(const SafeSpaceDeckApp());
 }
 
@@ -45,7 +49,12 @@ class _SafeSpaceDeckAppState extends State<SafeSpaceDeckApp> {
       child: MaterialApp(
         title: 'SafeSpace',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: Colors.black),
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: Colors.black,
+          fontFamily: brandFont,
+          fontFamilyFallback: brandFontFallback,
+        ),
         // Large system text still grows, but not enough to break the cards.
         builder: (context, child) => MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.2,
@@ -63,7 +72,7 @@ enum PhotoTone { bright, dark }
 
 const String _ux = 'https://images.unsplash.com/photo-';
 const String _uq =
-    '?auto=format&fit=crop&crop=faces&w=1080&h=1620&q=80';
+    '?auto=format&fit=crop&crop=faces&w=1080&h=2010&q=80';
 
 class DatingPrompt {
   final String question;
@@ -871,16 +880,22 @@ const DatingProfileData _signedInUser = DatingProfileData(
   accentGradient: [Color(0xFFD8C2A4), Color(0xFF8A6A4A), Color(0xFF2F2217)],
 );
 
-/// Home deck order: bright and dark cards are mixed so each swipe is a contrast.
+/// Today's six introductions, in order.
 final List<DatingProfileData> _deckProfiles = [
-  _initialProfiles[0], // Cindy, bright
-  _extraDeckProfiles[0], // Zuri, dark
-  _initialProfiles[1], // Semanta, bright
-  _initialProfiles[2], // Amina, bright
-  _extraDeckProfiles[1], // Naledi, dark
-  _extraDeckProfiles[2], // Temi, bright
-  _extraDeckProfiles[3], // Selam, dark
-  _extraDeckProfiles[4], // Adaeze, bright
+  _initialProfiles[0], // Cindy
+  _extraDeckProfiles[0], // Zuri
+  _initialProfiles[1], // Semanta
+  _initialProfiles[2], // Amina
+  _extraDeckProfiles[1], // Naledi
+  _extraDeckProfiles[2], // Temi
+];
+
+/// The introduction the deck opens on, as in the design (3 of 6).
+const int _deckStart = 2;
+
+List<DatingProfileData> _deckFromStart() => [
+  ..._deckProfiles.skip(_deckStart),
+  ..._deckProfiles.take(_deckStart),
 ];
 
 /// Full live configuration model for customizing the entire card stack
@@ -912,23 +927,23 @@ class DeckStyleConfig {
     this.frontWidthFactor = 1.0,
     this.frontHeightFactor = 1.0,
     this.frontVerticalOffset = 0.0,
-    this.frontRadius = 30.0,
+    this.frontRadius = 25.0,
 
-    this.horizontalPadding = 5.0,
-    this.topGap = 2.0,
-    this.bottomBarHeight = 60.0,
+    this.horizontalPadding = 15.0,
+    this.topGap = 3.0,
+    this.bottomBarHeight = 32.0,
 
-    this.secondWidthFactor = 0.78,
-    this.secondTopOffset = -15.0,
-    this.secondSlant = 0.038,
-    this.secondDim = 0.20,
-    this.secondRadius = 22.0,
+    this.secondWidthFactor = 0.854,
+    this.secondTopOffset = -18.6,
+    this.secondSlant = 0.061,
+    this.secondDim = 0.44,
+    this.secondRadius = 25.0,
 
-    this.thirdWidthFactor = 0.58,
-    this.thirdTopOffset = -31.0,
-    this.thirdSlant = -0.026,
-    this.thirdDim = 0.62,
-    this.thirdRadius = 18.0,
+    this.thirdWidthFactor = 0.685,
+    this.thirdTopOffset = -35.7,
+    this.thirdSlant = -0.0105,
+    this.thirdDim = 0.70,
+    this.thirdRadius = 25.0,
   });
 
   void reset() {
@@ -936,23 +951,23 @@ class DeckStyleConfig {
     frontWidthFactor = 1.0;
     frontHeightFactor = 1.0;
     frontVerticalOffset = 0.0;
-    frontRadius = 30.0;
+    frontRadius = 25.0;
 
-    horizontalPadding = 5.0;
-    topGap = 2.0;
-    bottomBarHeight = 60.0;
+    horizontalPadding = 15.0;
+    topGap = 3.0;
+    bottomBarHeight = 32.0;
 
-    secondWidthFactor = 0.78;
-    secondTopOffset = -15.0;
-    secondSlant = 0.038;
-    secondDim = 0.20;
-    secondRadius = 22.0;
+    secondWidthFactor = 0.854;
+    secondTopOffset = -18.6;
+    secondSlant = 0.061;
+    secondDim = 0.44;
+    secondRadius = 25.0;
 
-    thirdWidthFactor = 0.58;
-    thirdTopOffset = -31.0;
-    thirdSlant = -0.026;
-    thirdDim = 0.62;
-    thirdRadius = 18.0;
+    thirdWidthFactor = 0.685;
+    thirdTopOffset = -35.7;
+    thirdSlant = -0.0105;
+    thirdDim = 0.70;
+    thirdRadius = 25.0;
   }
 
   String toDartSnippet() =>
@@ -1003,7 +1018,7 @@ class PhotoPreloader {
   static final PhotoPreloader instance = PhotoPreloader._();
 
   static const int _maxParallel = 4;
-  static const int _maxHeld = 20;
+  static const int _maxHeld = 16;
   static const int _maxAttempts = 5;
 
   // Insertion-ordered: the first entry is the least recently requested.
@@ -1156,6 +1171,7 @@ class SafeSpaceStore extends ChangeNotifier {
 
   final List<DatingProfileData> everyone = [
     ..._deckProfiles,
+    ..._extraDeckProfiles.skip(3),
     ..._discoverProfiles,
   ];
   final DeckStyleConfig deckStyle = DeckStyleConfig();
@@ -1384,12 +1400,14 @@ class SmartProfileImage extends StatelessWidget {
   final String url;
   final List<Color> fallbackGradient;
   final Size? layoutSize;
+  final Alignment alignment;
 
   const SmartProfileImage({
     super.key,
     required this.url,
     required this.fallbackGradient,
     this.layoutSize,
+    this.alignment = Alignment.topCenter,
   });
 
   @override
@@ -1404,7 +1422,7 @@ class SmartProfileImage extends StatelessWidget {
           key: ValueKey(revision),
           image: PhotoPreloader.providerFor(url),
           fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
+          alignment: alignment,
           width: double.infinity,
           height: double.infinity,
           gaplessPlayback: true,
@@ -1463,8 +1481,8 @@ class SmartProfileImage extends StatelessWidget {
 // Shell: four tabs, one floating bottom bar
 // ---------------------------------------------------------------------------
 
-const Color _mint = Color(0xFF5CE1B6);
-const Color _pink = Color(0xFFE11D74);
+const Color _mint = Color(0xFF6DE5B5);
+const Color _pink = Color(0xFFFF2255);
 const Color _surface = Color(0xFF141416);
 
 class SafeSpaceShell extends StatefulWidget {
@@ -1511,6 +1529,8 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
       },
       child: Scaffold(
         backgroundColor: Colors.black,
+        // The home card runs down behind the tab icons. Other pages stop above.
+        extendBody: true,
         body: SafeArea(
           bottom: false,
           child: IndexedStack(
@@ -1519,97 +1539,361 @@ class _SafeSpaceShellState extends State<SafeSpaceShell> {
             clipBehavior: Clip.none,
             children: [
               for (final tab in HomeTab.values)
-                _opened.contains(tab) ? _pageFor(tab) : const SizedBox.shrink(),
+                if (!_opened.contains(tab))
+                  const SizedBox.shrink()
+                else if (tab == HomeTab.marriage)
+                  _pageFor(tab)
+                else
+                  SafeArea(top: false, child: _pageFor(tab)),
             ],
           ),
         ),
-        // Floating bottom navigation dock
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-            child: Container(
-              height: math.max(58.0, store.deckStyle.bottomBarHeight),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: _surface,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
-                children: [
-                  for (final tab in HomeTab.values)
-                    Expanded(
-                      child: _DockIconButton(
-                        icon: tab.icon,
-                        label: tab.label,
-                        selected: store.tab == tab,
-                        badgeCount: switch (tab) {
-                          HomeTab.chats => store.unreadMessages,
-                          HomeTab.likedYou => store.likesYou.length,
-                          _ => 0,
-                        },
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          store.goTo(tab);
-                        },
-                      ),
+        bottomNavigationBar: _BottomTabs(store: store),
+      ),
+    );
+  }
+}
+
+/// Space from the centre line of the tab icons to the top of their touch area.
+const double _tabReach = 24;
+
+/// The icons at the bottom. They have no bar of their own: on the home page the
+/// card ends on their centre line, melted away by the background blur.
+class _BottomTabs extends StatelessWidget {
+  final SafeSpaceStore store;
+  const _BottomTabs({required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = math.max(14.0, MediaQuery.paddingOf(context).bottom);
+    final centreLine = inset + store.deckStyle.bottomBarHeight / 2;
+    final onHome = store.tab == HomeTab.marriage;
+    final onLikes = store.tab == HomeTab.likedYou;
+
+    Widget item({
+      required BrandShape shape,
+      required String label,
+      required bool selected,
+      required VoidCallback onTap,
+      int badge = 0,
+    }) => _DockIconButton(
+      shape: shape,
+      label: label,
+      selected: selected,
+      // The home page stays clean, as in the design.
+      badgeCount: onHome ? 0 : badge,
+      centreLine: centreLine,
+      overPhoto: onHome,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+    );
+
+    return SizedBox(
+      height: centreLine + _tabReach,
+      child: LayoutBuilder(
+        builder: (_, constraints) {
+          // Centres measured on the 393-wide design.
+          const centres = [79.5, 140.5, 196.5, 259.3, 311.3];
+          final items = [
+            item(
+              shape: starShape,
+              label: 'Liked you',
+              selected: onLikes && !store.showPicks,
+              badge: store.likesYou.length,
+              onTap: () => store.openLikes(picks: false),
+            ),
+            item(
+              shape: gridSearchShape,
+              label: 'Discover',
+              selected: store.tab == HomeTab.discover,
+              onTap: () => store.goTo(HomeTab.discover),
+            ),
+            item(
+              shape: starShape,
+              label: 'Marriage',
+              selected: onHome,
+              onTap: () => store.goTo(HomeTab.marriage),
+            ),
+            item(
+              shape: gridSearchShape,
+              label: 'My picks',
+              selected: onLikes && store.showPicks,
+              onTap: () => store.openLikes(picks: true),
+            ),
+            item(
+              shape: chatShape,
+              label: 'Chats',
+              selected: store.tab == HomeTab.chats,
+              badge: store.unreadMessages,
+              onTap: () => store.goTo(HomeTab.chats),
+            ),
+          ];
+          return Stack(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Positioned(
+                  left: centres[i] / 393 * constraints.maxWidth - 26,
+                  width: 52,
+                  top: 0,
+                  bottom: 0,
+                  child: items[i],
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Top bar shared by all pages. The photo on the left opens the profile, and
+/// the bookmark on the right opens the user's picks.
+class SafeSpaceTopBar extends StatelessWidget {
+  static const double height = 38;
+
+  final Widget title;
+  final VoidCallback? onPicks;
+
+  const SafeSpaceTopBar({super.key, required this.title, this.onPicks});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = SafeSpaceScope.of(context);
+
+    return SizedBox(
+      height: height,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            left: 72,
+            right: 72,
+            child: Align(
+              alignment: const Alignment(0, -0.3),
+              child: title,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 68,
+            child: Semantics(
+              button: true,
+              label: 'My profile',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const MyProfileScreen(),
+                  ),
+                ),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    margin: const EdgeInsets.only(left: 20, top: 3),
+                    padding: const EdgeInsets.all(1),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF333333),
+                      shape: BoxShape.circle,
                     ),
-                ],
+                    child: _RoundPhoto(
+                      photo: _signedInUser.photos.first,
+                      size: 28,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 68,
+            child: _PicksBookmark(
+              count: store.picks.length,
+              onTap: onPicks ?? () => store.openLikes(picks: true),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bookmark with a red count that sits over its top left corner.
+class _PicksBookmark extends StatelessWidget {
+  /// The count reads out of three, or out of the number chosen beyond that.
+  static const int _places = 3;
+
+  final int count;
+  final VoidCallback onTap;
+  const _PicksBookmark({required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'My picks, $count',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Positioned(
+              right: 27,
+              top: 15,
+              child: CustomPaint(
+                size: Size(15, 16),
+                painter: _BookmarkPainter(),
+              ),
+            ),
+            Positioned(
+              right: 28.5,
+              top: 5.5,
+              child: Container(
+                height: 17,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF2255),
+                  // The black edge cuts the badge out of the bookmark.
+                  border: Border.all(color: Colors.black, width: 1.5),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Text(
+                  '$count/${math.max(_places, count)}',
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.2,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Top bar shared by all four tabs. The photo on the left opens the profile.
-class SafeSpaceTopBar extends StatelessWidget {
-  final Widget title;
-  final Widget? trailing;
+class _BookmarkPainter extends CustomPainter {
+  const _BookmarkPainter();
 
-  const SafeSpaceTopBar({super.key, required this.title, this.trailing});
+  @override
+  void paint(Canvas canvas, Size size) {
+    const corner = Radius.circular(2.5);
+    canvas.drawPath(
+      Path()
+        ..moveTo(1.2, 14.4)
+        ..lineTo(1.2, 3.5)
+        ..arcToPoint(const Offset(3.7, 1), radius: corner)
+        ..lineTo(11.3, 1)
+        ..arcToPoint(const Offset(13.8, 3.5), radius: corner)
+        ..lineTo(13.8, 14.4)
+        ..lineTo(8.4, 11.6)
+        ..quadraticBezierTo(7.5, 11.1, 6.6, 11.6)
+        ..close(),
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BookmarkPainter oldDelegate) => false;
+}
+
+/// Frosted glass: whatever is behind is blurred and tinted. [edge] adds the
+/// fine bright rim that catches light at two opposite corners.
+///
+/// An [Opacity] around a backdrop blur switches the blur off, so glass fades
+/// through [presence] instead. Set [blur] to 0 where the photo behind is already
+/// blurred.
+class _Glass extends StatelessWidget {
+  final double radius;
+  final Color tint;
+  final double blur;
+  final double edge;
+  final double presence;
+  final Widget child;
+
+  const _Glass({
+    required this.radius,
+    required this.tint,
+    this.blur = 10,
+    this.edge = 0,
+    this.presence = 1,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final photo = _signedInUser.photos.first;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 2, 16, 2),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Semantics(
-                button: true,
-                label: 'My profile',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const MyProfileScreen(),
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: _RoundPhoto(photo: photo, size: 36),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(child: Center(child: title)),
-          SizedBox(
-            width: 72,
-            child: Align(alignment: Alignment.centerRight, child: trailing),
-          ),
-        ],
+    final sigma = blur * presence;
+    final pane = ColoredBox(
+      color: tint.withValues(alpha: tint.a * presence),
+      child: presence < 1 ? Opacity(opacity: presence, child: child) : child,
+    );
+    final glass = ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: blur == 0
+          ? pane
+          : BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        child: pane,
       ),
     );
+    if (edge == 0) return glass;
+    return CustomPaint(
+      foregroundPainter: _GlassEdgePainter(
+        radius: radius,
+        strength: edge * presence,
+      ),
+      child: glass,
+    );
   }
+}
+
+class _GlassEdgePainter extends CustomPainter {
+  final double radius;
+  final double strength;
+  const _GlassEdgePainter({required this.radius, required this.strength});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.35);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: strength),
+            Colors.white.withValues(alpha: strength * 0.4),
+            Colors.white.withValues(alpha: strength),
+          ],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlassEdgePainter oldDelegate) =>
+      oldDelegate.radius != radius || oldDelegate.strength != strength;
 }
 
 /// A scrolling tab page with a header that shrinks but never fully leaves.
@@ -1800,6 +2084,8 @@ class _RoundPhoto extends StatelessWidget {
         child: SmartProfileImage(
           url: photo.url,
           fallbackGradient: photo.fallbackGradient,
+          // Brings the face to the middle of the circle.
+          alignment: const Alignment(0, -0.6),
         ),
       ),
     );
@@ -1812,14 +2098,26 @@ class _VerifiedBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: const BoxDecoration(
-        color: Color(0xFF1D9BF0),
-        shape: BoxShape.circle,
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: size * 0.6,
+            height: size * 0.6,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Icon(
+            Icons.verified_rounded,
+            size: size,
+            color: const Color(0xFF1ABCFE),
+          ),
+        ],
       ),
-      child: Icon(Icons.check_rounded, size: size * 0.7, color: Colors.white),
     );
   }
 }
@@ -2024,6 +2322,9 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
 
   double _swipeProgress = 0.0;
 
+  /// Distance from the bottom of the screen to the line where the card ends.
+  double _centreLine = 0;
+
   @override
   void initState() {
     super.initState();
@@ -2049,7 +2350,9 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     _store = SafeSpaceScope.of(context);
     if (_profiles.isEmpty || _loadedTone != _store.deckTone) {
       _loadedTone = _store.deckTone;
-      _profiles = List.from(_store.deckSource);
+      _profiles = _store.deckTone == null
+          ? _deckFromStart()
+          : List.of(_store.deckSource);
       _warmUpcomingPhotos();
     }
   }
@@ -2272,7 +2575,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     return -highest;
   }
 
-  Widget _buildDeck(BoxConstraints constraints) {
+  Widget _buildDeck(BoxConstraints constraints, double centreLine) {
     final sidePadding = math.max(0.0, _cfg.horizontalPadding);
     final deckW = math.max(180.0, constraints.maxWidth - sidePadding * 2);
     final frontW = _cfg.frontFillRemaining
@@ -2284,6 +2587,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     final availCardH = math.max(
       200.0,
       constraints.maxHeight -
+          centreLine -
           topGap -
           stackSpace -
           math.max(0.0, _cfg.frontVerticalOffset),
@@ -2306,6 +2610,7 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
     );
     final absProgress = _swipeProgress.abs().clamp(0.0, 1.0);
     final visibleCount = math.min(poses.length, _profiles.length);
+    final frontSize = Size(frontW, frontH);
 
     // Nothing here is clipped. The deck is painted after the app bar, so a card
     // that is dragged or tilted upwards passes in front of it, never under it.
@@ -2315,14 +2620,37 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
         children: [
-          for (var idx = visibleCount - 1; idx >= 0; idx--)
+          // The slanted cards may lean past the front card only above it.
+          Positioned.fill(
+            key: const ValueKey('cards'),
+            child: _LeanClip(
+              openAbove: frontTop + _cfg.frontRadius,
+              cardWidth: frontW,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  for (var idx = visibleCount - 1; idx >= 1; idx--)
+                    _buildCard(
+                      profile: _profiles[idx],
+                      isFront: false,
+                      pose: _DeckPose.lerp(
+                        poses[idx],
+                        poses[idx - 1],
+                        absProgress,
+                      ),
+                      frontSize: frontSize,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (visibleCount > 0)
             _buildCard(
-              profile: _profiles[idx],
-              isFront: idx == 0,
-              pose: idx == 0
-                  ? poses[0]
-                  : _DeckPose.lerp(poses[idx], poses[idx - 1], absProgress),
-              frontSize: Size(frontW, frontH),
+              profile: _profiles.first,
+              isFront: true,
+              pose: poses[0],
+              frontSize: frontSize,
             ),
         ],
       ),
@@ -2343,7 +2671,8 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
         : pose.slant;
 
     return Positioned(
-      key: ValueKey('deck_${profile.id}'),
+      // A global key lets a card keep its photo when it moves to the front.
+      key: GlobalObjectKey(profile),
       top: pose.top,
       width: pose.width,
       height: frontSize.height,
@@ -2359,60 +2688,148 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
             child: Transform.rotate(
               angle: angle,
               alignment: isFront ? Alignment.center : Alignment.topCenter,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(pose.radius),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Hero(
-                      tag: profile.id,
-                      child: Material(
-                        color: Colors.transparent,
-                        child: SafeSpaceProfileCard(
-                          profile: profile,
-                          borderRadius: pose.radius,
-                          isBackCard: !isFront,
-                          // Fade the text in during the second half of a swipe.
-                          detailsOpacity: ((pose.details - 0.45) / 0.55).clamp(
-                            0.0,
-                            1.0,
-                          ),
-                          photoSize: frontSize,
-                          introPosition: _positionOf(profile),
-                          introTotal: _store.deckSource.length,
-                          isPick: _store.isLiked(profile.id),
-                          isMatch: _store.isMatched(profile.id),
-                          swipeProgress: swipe,
-                          onLike: () => _triggerSwipe(isLike: true),
-                        ),
-                      ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(pose.radius),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.34),
+                      blurRadius: 20,
+                      offset: const Offset(0, -2),
                     ),
-                    if (pose.dim > 0.001)
-                      IgnorePointer(
-                        child: ColoredBox(
-                          color: Colors.black.withValues(
-                            alpha: pose.dim.clamp(0.0, 1.0),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(pose.radius),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Hero(
+                        tag: profile.id,
+                        flightShuttleBuilder: isFront ? _flyingCard : null,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: SafeSpaceProfileCard(
+                            profile: profile,
+                            borderRadius: pose.radius,
+                            // The next card gets its words while the front one
+                            // still covers them, so nothing pops in.
+                            showDetails: pose.details > 0.12,
+                            photoSize: frontSize,
                           ),
                         ),
                       ),
-                    if (swipe > 0.12)
-                      _SwipeStampBadge(
-                        label: 'LIKE',
-                        color: const Color(0xFF5CE1B6),
-                        opacity: swipe,
-                      ),
-                    if (swipe < -0.12)
-                      _SwipeStampBadge(
-                        label: 'PASS',
-                        color: const Color(0xFFFF4D67),
-                        opacity: -swipe,
-                      ),
-                  ],
+                      if (pose.dim > 0.001)
+                        IgnorePointer(
+                          child: ColoredBox(
+                            color: Colors.black.withValues(
+                              alpha: pose.dim.clamp(0.0, 1.0),
+                            ),
+                          ),
+                        ),
+                      if (swipe > 0.12)
+                        _SwipeStampBadge(
+                          label: 'LIKE',
+                          color: const Color(0xFF6DE5B5),
+                          opacity: swipe,
+                        ),
+                      if (swipe < -0.12)
+                        _SwipeStampBadge(
+                          label: 'PASS',
+                          color: const Color(0xFFFF4D67),
+                          opacity: -swipe,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  _FooterFacts _factsOf(DatingProfileData profile) => _FooterFacts(
+    name: profile.name,
+    position: _positionOf(profile),
+    likesYou: profile.likesYou,
+    isPick: _store.isLiked(profile.id),
+    isMatch: _store.isMatched(profile.id),
+  );
+
+  /// The fixed bottom of the page. [still] is the copy that fades with a card
+  /// while it opens into the profile.
+  Widget _footer(double centreLine, {double presence = 1, bool still = false}) {
+    final progress = still ? 0.0 : _swipeProgress.abs().clamp(0.0, 1.0);
+    final current = _factsOf(_profiles.first);
+
+    return _DeckFooter(
+      current: current,
+      next: _profiles.length > 1 ? _factsOf(_profiles[1]) : current,
+      // Small movements change nothing. Letting go early runs it backwards.
+      change: Curves.easeInOut.transform(
+        ((progress - 0.2) / 0.7).clamp(0.0, 1.0),
+      ),
+      total: _store.deckSource.length,
+      // Swells on the way to a like and is back to rest when the next card is.
+      pulse: still ? 0 : math.sin(math.pi * _swipeProgress.clamp(0.0, 1.0)),
+      sidePadding: math.max(0.0, _cfg.horizontalPadding),
+      centreLine: centreLine,
+      presence: presence,
+      picks: _store.picks,
+      onLike: () => _triggerSwipe(isLike: true),
+      onOpenPicks: _openPicks,
+      onPanStart: _onPanStart,
+      onPanUpdate: _onPanUpdate,
+      onPanEnd: _onPanEnd,
+    );
+  }
+
+  /// The card on its way to or from the full profile. The bottom of the page
+  /// fades with it, so the blur does not switch off when the card is tapped.
+  Widget _flyingCard(
+      BuildContext flightContext,
+      Animation<double> animation,
+      HeroFlightDirection direction,
+      BuildContext fromHeroContext,
+      BuildContext toHeroContext,
+      ) {
+    final card = (toHeroContext.widget as Hero).child;
+    final sidePadding = math.max(0.0, _cfg.horizontalPadding);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: AnimatedBuilder(
+        animation: animation,
+        child: card,
+        builder: (_, child) {
+          final presence = (1 - animation.value * 2).clamp(0.0, 1.0);
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(child: child!),
+              if (presence > 0 && mounted && _profiles.isNotEmpty) ...[
+                Positioned(
+                  left: -sidePadding,
+                  right: -sidePadding,
+                  bottom: -_centreLine,
+                  height: _centreLine + _DeckFooter.reach,
+                  child: _footer(_centreLine, presence: presence, still: true),
+                ),
+                Positioned(
+                  left: -sidePadding,
+                  right: -sidePadding,
+                  bottom: -_centreLine,
+                  child: Opacity(
+                    opacity: presence,
+                    child: _BottomTabs(store: _store),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -2423,69 +2840,51 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
 
   @override
   Widget build(BuildContext context) {
-    final position = _profiles.isEmpty ? 0 : _positionOf(_profiles.first);
+    // The page runs to the bottom of the screen. The card ends on the centre
+    // line of the tab icons, where the background blur melts its edge away.
+    final centreLine = _centreLine = math.max(
+      0.0,
+      MediaQuery.paddingOf(context).bottom - _tabReach,
+    );
 
-    // Top to bottom: app bar, slanted stack with "View my picks" on its
-    // bottom edge. The bottom tabs come after this page, in SafeSpaceShell.
     return Column(
       children: [
-        // Top bar: profile photo, italic serif SafeSpace wordmark, deck pill
         SafeSpaceTopBar(
-          title: GestureDetector(
-            onTap: () => openDeckControls(context, _store),
-            child: const Text(
-              'SafeSpace',
-              style: TextStyle(
-                fontFamily: 'Georgia',
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w700,
-                fontSize: 22,
-                color: Colors.white,
-                letterSpacing: -0.3,
-              ),
-            ),
-          ),
-          trailing: GestureDetector(
-            onTap: () {
-              if (_profiles.isNotEmpty) _openProfileDetail(_profiles.first);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE11D74),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Text(
-                '$position/${_store.deckSource.length}',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                ),
+          onPicks: _openPicks,
+          title: Semantics(
+            label: 'SafeSpace',
+            child: GestureDetector(
+              onTap: () => openDeckControls(context, _store),
+              child: const BrandGlyph.gradient(
+                wordmarkShape,
+                colors: [
+                  Color(0xFFF4DA7A),
+                  Color(0xFFF8C79A),
+                  Color(0xFFFBB4B9),
+                ],
               ),
             ),
           ),
         ),
-
         Expanded(
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
                 child: LayoutBuilder(
-                  builder: (_, constraints) => _buildDeck(constraints),
+                  builder: (_, constraints) =>
+                      _buildDeck(constraints, centreLine),
                 ),
               ),
-
-              // "View my picks" stays fixed on the bottom edge of the stack
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Center(
-                  child: _PicksPill(picks: _store.picks, onTap: _openPicks),
+              // Stays in place while cards move behind it.
+              if (_profiles.isNotEmpty)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: centreLine + _DeckFooter.reach,
+                  child: _footer(centreLine),
                 ),
-              ),
             ],
           ),
         ),
@@ -2494,15 +2893,58 @@ class _MatchDeckScreenState extends State<MatchDeckScreen>
   }
 }
 
+/// Lets the cards behind lean out above the front card, but keeps their lower
+/// corners from showing beside it.
+class _LeanClip extends StatelessWidget {
+  final double openAbove;
+  final double cardWidth;
+  final Widget child;
+  const _LeanClip({
+    required this.openAbove,
+    required this.cardWidth,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => ClipPath(
+    clipper: _LeanClipper(openAbove, cardWidth),
+    child: child,
+  );
+}
+
+class _LeanClipper extends CustomClipper<Path> {
+  final double openAbove;
+  final double cardWidth;
+  const _LeanClipper(this.openAbove, this.cardWidth);
+
+  @override
+  Path getClip(Size size) {
+    final side = (size.width - cardWidth) / 2;
+    return Path()
+      ..addRect(Rect.fromLTRB(-80, -200, size.width + 80, openAbove))
+      ..addRect(
+        Rect.fromLTRB(side, openAbove, size.width - side, size.height + 80),
+      );
+  }
+
+  @override
+  bool shouldReclip(_LeanClipper oldClipper) =>
+      oldClipper.openAbove != openAbove || oldClipper.cardWidth != cardWidth;
+}
+
 /// Opens the user's picks. Shows the three people chosen most recently.
 class _PicksPill extends StatelessWidget {
-  static const double _height = 48;
-  static const double _photo = 32;
-  static const double _step = 23;
+  static const double _photo = 31;
+  static const double _step = 21.5;
 
   final List<DatingProfileData> picks;
   final VoidCallback onTap;
-  const _PicksPill({required this.picks, required this.onTap});
+  final double presence;
+  const _PicksPill({
+    required this.picks,
+    required this.onTap,
+    this.presence = 1,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -2515,65 +2957,95 @@ class _PicksPill extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        height: _height,
-        padding: EdgeInsets.only(left: shown.isEmpty ? 18 : 8, right: 16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1D).withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (shown.isNotEmpty) ...[
-              SizedBox(
-                width: _photo + _step * (shown.length - 1),
-                height: _photo,
-                child: Stack(
-                  children: [
-                    // Last to first, so the newest pick is on top.
-                    for (var k = shown.length - 1; k >= 0; k--)
-                      Positioned(
-                        key: ValueKey('pick_${shown[k].id}'),
-                        left: k * _step,
-                        child: Container(
-                          width: _photo,
-                          height: _photo,
-                          padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF1A1A1D),
+      child: SizedBox(
+        width: 210,
+        height: 40,
+        child: _Glass(
+          radius: 20,
+          // The photo behind is already fully blurred here.
+          tint: const Color(0xFF141014).withValues(alpha: 0.44),
+          blur: 0,
+          edge: 0.5,
+          presence: presence,
+          child: Padding(
+            padding: EdgeInsets.only(left: shown.isEmpty ? 18 : 4, right: 15),
+            child: Row(
+              children: [
+                if (shown.isNotEmpty) ...[
+                  SizedBox(
+                    width: _photo + _step * (shown.length - 1),
+                    height: _photo,
+                    child: Stack(
+                      children: [
+                        // Last to first, so the newest pick is on top.
+                        for (var k = shown.length - 1; k >= 0; k--)
+                          Positioned(
+                            key: ValueKey('pick_${shown[k].id}'),
+                            left: k * _step,
+                            child: Container(
+                              width: _photo,
+                              height: _photo,
+                              padding: const EdgeInsets.all(1.6),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF1C1A1C),
+                              ),
+                              child: _RoundPhoto(
+                                photo: shown[k].photos.first,
+                                size: _photo - 3.2,
+                              ),
+                            ),
                           ),
-                          child: _RoundPhoto(
-                            photo: shown[k].photos.first,
-                            size: _photo - 4,
-                          ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10.3),
+                ],
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.2,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-            ],
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
+                const CustomPaint(size: Size(14.5, 9), painter: _ArrowPainter()),
+              ],
             ),
-            const SizedBox(width: 6),
-            Icon(
-              Icons.arrow_forward_rounded,
-              size: 16,
-              color: Colors.white.withValues(alpha: 0.72),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(0.5, 4.5)
+        ..lineTo(13.5, 4.5)
+        ..moveTo(10, 1)
+        ..lineTo(13.5, 4.5)
+        ..lineTo(10, 8),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.2)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter oldDelegate) => false;
 }
 
 /// Live tuning sheet for the card stack.
@@ -2759,8 +3231,8 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
                           _TuningSlider(
                             label: 'Bottom Bar Height',
                             value: cfg.bottomBarHeight,
-                            min: 58,
-                            max: 110,
+                            min: 28,
+                            max: 72,
                             display: '${cfg.bottomBarHeight.round()} px',
                             onChanged: (v) =>
                                 update(() => cfg.bottomBarHeight = v),
@@ -2879,42 +3351,55 @@ void openDeckControls(BuildContext hostContext, SafeSpaceStore store) {
 }
 
 class _DockIconButton extends StatelessWidget {
-  final IconData icon;
+  final BrandShape shape;
   final String label;
   final bool selected;
   final int badgeCount;
+
+  /// Distance from the bottom of the screen to the middle of the icon.
+  final double centreLine;
+
+  /// On the home page the icons sit on blurred photo, so they need more light.
+  final bool overPhoto;
   final VoidCallback onTap;
 
   const _DockIconButton({
-    required this.icon,
+    required this.shape,
     required this.label,
     required this.selected,
     this.badgeCount = 0,
+    required this.centreLine,
+    required this.overPhoto,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = selected
-        ? Colors.white
-        : Colors.white.withValues(alpha: 0.55);
-
     return Semantics(
       button: true,
       selected: selected,
+      label: badgeCount > 0 ? '$label, $badgeCount new' : label,
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Stack(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: centreLine - _tabReach),
+          child: Center(
+            child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Icon(icon, color: color, size: 23),
+                BrandGlyph(
+                  shape,
+                  color: selected
+                      ? Colors.white
+                      : overPhoto
+                      ? Colors.white.withValues(alpha: 0.52)
+                      : const Color(0xFF434343),
+                ),
                 if (badgeCount > 0)
                   Positioned(
-                    top: -5,
+                    top: -7,
                     left: 14,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -2922,7 +3407,7 @@ class _DockIconButton extends StatelessWidget {
                         vertical: 1.5,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE11D74),
+                        color: _pink,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -2937,18 +3422,7 @@ class _DockIconButton extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -3082,64 +3556,51 @@ class _SwipeStampBadge extends StatelessWidget {
   }
 }
 
-/// Full-frame user image card with subtle top/bottom gradients, identity &
-/// compatibility info, "Likes you 😍" or "You chose" pill, INTRO counter
-/// (this card out of all cards in the deck), and heart button.
+/// Flag for the place code at the end of a location, such as "Cape Town · SA".
+String _flagFor(String location) {
+  const countries = {'SA': 'ZA', 'NY': 'US', 'UK': 'GB'};
+  final code = location.split(' ').last;
+  final country = countries[code] ?? code;
+  if (!RegExp(r'^[A-Z]{2}$').hasMatch(country)) return '';
+  return String.fromCharCodes([
+    for (final letter in country.codeUnits) 0x1F1E6 + letter - 0x41,
+  ]);
+}
+
+/// Full-height portrait card: the photo, with name, match and details at the
+/// top. What sits at the bottom belongs to the page, see [_DeckFooter].
 class SafeSpaceProfileCard extends StatelessWidget {
   final DatingProfileData profile;
   final double borderRadius;
-  final bool isBackCard;
-  final double swipeProgress;
 
-  /// How visible the name, badges and buttons are. Back cards start at 0.
-  final double detailsOpacity;
+  /// Cards waiting at the back show only their photo.
+  final bool showDetails;
 
   /// Fixed photo size, so the photo does not rescale while the card grows.
   final Size? photoSize;
 
-  /// Where this card is in the deck, and how many cards there are.
-  final int introPosition;
-  final int introTotal;
-
-  /// Whether the user has chosen this person, and whether it is mutual.
-  final bool isPick;
-  final bool isMatch;
-  final VoidCallback? onLike;
-
   const SafeSpaceProfileCard({
     super.key,
     required this.profile,
-    this.borderRadius = 36.0,
-    this.isBackCard = false,
-    this.swipeProgress = 0.0,
-    this.detailsOpacity = 1.0,
+    this.borderRadius = 25.0,
+    this.showDetails = true,
     this.photoSize,
-    required this.introPosition,
-    required this.introTotal,
-    this.isPick = false,
-    this.isMatch = false,
-    this.onLike,
   });
 
   @override
   Widget build(BuildContext context) {
     final photo = profile.photos.isNotEmpty ? profile.photos.first : null;
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final introFormatted =
-        '${twoDigits(introPosition)} / ${twoDigits(introTotal)}';
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: ColoredBox(
-        color: const Color(0xFF14100E),
+        color: Colors.black,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final w =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : 360.0;
+            constraints.maxWidth.isFinite ? constraints.maxWidth : 363.0;
             final h =
-            constraints.maxHeight.isFinite ? constraints.maxHeight : 620.0;
-            final compact =
-                (isBackCard && detailsOpacity <= 0) || h < 340 || w < 240;
+            constraints.maxHeight.isFinite ? constraints.maxHeight : 675.0;
 
             return Stack(
               fit: StackFit.expand,
@@ -3150,254 +3611,23 @@ class SafeSpaceProfileCard extends StatelessWidget {
                   photo?.fallbackGradient ?? profile.accentGradient,
                   layoutSize: photoSize,
                 ),
-
-                // Top gradient scrim for legibility
+                // A light shade so white text also reads on bright photos.
                 DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.68),
-                        Colors.black.withValues(alpha: 0.28),
-                        Colors.transparent,
-                      ],
-                      stops: const [0.0, 0.22, 0.44],
-                    ),
-                  ),
-                ),
-
-                // Bottom gradient scrim keeping the center of the photo open
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.30),
                         Colors.black.withValues(alpha: 0.16),
-                        Colors.black.withValues(alpha: 0.78),
-                        Colors.black.withValues(alpha: 0.92),
+                        Colors.transparent,
                       ],
-                      stops: const [0.0, 0.68, 0.89, 1.0],
+                      stops: const [0.0, 0.14, 0.26],
                     ),
                   ),
                 ),
-
-                if (!compact)
-                  Opacity(
-                    opacity: detailsOpacity,
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          top: 18,
-                          left: 18,
-                          right: 18,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      '${profile.name}, ${profile.age}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                        letterSpacing: -0.6,
-                                        height: 1.1,
-                                      ),
-                                    ),
-                                  ),
-                                  if (profile.isVerified) ...[
-                                    const SizedBox(width: 7),
-                                    Container(
-                                      width: 19,
-                                      height: 19,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF1D9BF0),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.check_rounded,
-                                        size: 13,
-                                        color: Colors.white,
-                                        weight: 800,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  SizedBox(
-                                    width: 34,
-                                    height: 6,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(99),
-                                      child: Stack(
-                                        children: [
-                                          Container(
-                                            color:
-                                            Colors.white.withValues(alpha: 0.22),
-                                          ),
-                                          FractionallySizedBox(
-                                            widthFactor:
-                                            (profile.compatibilityPercent / 100)
-                                                .clamp(0.1, 1.0),
-                                            child: Container(
-                                              color: const Color(0xFF5CE1B6),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  Flexible(
-                                    child: Text(
-                                      '${profile.compatibilityPercent}% MATCH / ${profile.marriageTimeline}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.4,
-                                        color: Color(0xFF9DF0D2),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
-                                children: [
-                                  _DarkMetaPill(
-                                    leading: const Icon(
-                                      Icons.location_on_rounded,
-                                      size: 12,
-                                      color: Color(0xFFFBBF24),
-                                    ),
-                                    label: profile.locationBadge,
-                                  ),
-                                  if (profile.genotype.isNotEmpty)
-                                    _DarkMetaPill(
-                                      leading: const Icon(
-                                        Icons.water_drop_rounded,
-                                        size: 12,
-                                        color: Color(0xFFE2E8F0),
-                                      ),
-                                      label: profile.genotype,
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        Positioned(
-                          left: 18,
-                          right: 18,
-                          bottom: 58, // Clears the picks pill.
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (isPick) ...[
-                                      _ChosenPill(
-                                        label: isMatch
-                                            ? 'You and ${profile.name} matched'
-                                            : 'You chose ${profile.name}',
-                                      ),
-                                      const SizedBox(height: 8),
-                                    ] else if (profile.likesYou) ...[
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 11,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF231F1D)
-                                              .withValues(alpha: 0.88),
-                                          borderRadius: BorderRadius.circular(11),
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'Likes you',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                            SizedBox(width: 4),
-                                            Text(
-                                              '😍',
-                                              style: TextStyle(fontSize: 12),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                    ],
-                                    Text(
-                                      'INTRO $introFormatted',
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 1.4,
-                                        color: Colors.white.withValues(alpha: 0.78),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Transform.scale(
-                                scale: swipeProgress > 0
-                                    ? 1.0 + (swipeProgress * 0.14)
-                                    : 1.0,
-                                child: GestureDetector(
-                                  onTap: onLike,
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 180),
-                                    width: 52,
-                                    height: 52,
-                                    decoration: BoxDecoration(
-                                      color: isPick
-                                          ? _pink
-                                          : const Color(0xFF262628)
-                                          .withValues(alpha: 0.88),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.favorite_rounded,
-                                      color: Colors.white,
-                                      size: 23,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                if (showDetails && h >= 340 && w >= 240)
+                  Positioned(top: 16.5, left: 12.5, right: 12, child: _top()),
               ],
             );
           },
@@ -3405,6 +3635,540 @@ class SafeSpaceProfileCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _top() {
+    final flag = _flagFor(profile.locationBadge);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text.rich(
+                TextSpan(
+                  text: '${profile.name}, ',
+                  children: [
+                    TextSpan(
+                      text: '${profile.age}',
+                      style: const TextStyle(fontWeight: FontWeight.w300),
+                    ),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 23.3,
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            if (profile.isVerified) ...[
+              const SizedBox(width: 8),
+              const _VerifiedBadge(size: 16.5),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: SizedBox(
+                width: 33.5,
+                height: 7.5,
+                child: ColoredBox(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: (profile.compatibilityPercent / 100).clamp(
+                      0.0,
+                      1.0,
+                    ),
+                    child: const ColoredBox(color: Color(0xFF6DE5B5)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 5.7),
+            Flexible(
+              child: Text(
+                '${profile.compatibilityPercent}% MATCH / ${profile.marriageTimeline}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8.5),
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            _detail(
+              leading: flag.isEmpty
+                  ? null
+                  : Text(
+                flag,
+                style: const TextStyle(fontSize: 12.5, height: 1),
+              ),
+              label: profile.locationBadge.replaceAll('·', '•'),
+            ),
+            if (profile.genotype.isNotEmpty)
+              _detail(
+                leading: BrandGlyph(dropShape, color: const Color(0xFFE4E4E4)),
+                label: profile.genotype,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _detail({Widget? leading, required String label}) => _Glass(
+    radius: 11.5,
+    tint: Colors.black.withValues(alpha: 0.40),
+    child: SizedBox(
+      height: 23,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 9, right: 10.5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leading != null) ...[leading, const SizedBox(width: 4.5)],
+            Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: 11.4,
+                height: 1,
+                fontWeight: FontWeight.w500,
+                color: Colors.white.withValues(alpha: 0.80),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// What the footer says about one person.
+class _FooterFacts {
+  final String name;
+  final int position;
+  final bool likesYou;
+  final bool isPick;
+  final bool isMatch;
+
+  const _FooterFacts({
+    required this.name,
+    required this.position,
+    required this.likesYou,
+    required this.isPick,
+    required this.isMatch,
+  });
+
+  bool get hasPill => isPick || likesYou;
+
+  (String, String) get pill => isMatch
+      ? ('You and $name matched', '❤️')
+      : isPick
+      ? ('You chose $name', '❤️')
+      : ('Likes you', '😍');
+}
+
+/// The bottom of the home page: background blur, "Likes you", INTRO count, heart
+/// and "View my picks". It stays in place while cards move behind it, and its
+/// content moves from the front person to the next one along with the finger.
+class _DeckFooter extends StatelessWidget {
+  /// Height above the line where the card ends.
+  static const double reach = 224;
+
+  final _FooterFacts current;
+  final _FooterFacts next;
+
+  /// 0 shows [current], 1 shows [next].
+  final double change;
+  final int total;
+
+  /// How far the heart swells, from 0 to 1.
+  final double pulse;
+  final double sidePadding;
+  final double centreLine;
+  final double presence;
+  final List<DatingProfileData> picks;
+  final VoidCallback? onLike;
+  final VoidCallback? onOpenPicks;
+  final GestureDragStartCallback? onPanStart;
+  final GestureDragUpdateCallback? onPanUpdate;
+  final GestureDragEndCallback? onPanEnd;
+
+  const _DeckFooter({
+    required this.current,
+    required this.next,
+    required this.change,
+    required this.total,
+    this.pulse = 0,
+    required this.sidePadding,
+    required this.centreLine,
+    this.presence = 1,
+    required this.picks,
+    this.onLike,
+    this.onOpenPicks,
+    this.onPanStart,
+    this.onPanUpdate,
+    this.onPanEnd,
+  });
+
+  /// The person most of the footer is about right now.
+  _FooterFacts get _shown => change < 0.5 ? current : next;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(child: _ProgressiveBlur(strength: presence)),
+        ),
+        Positioned(
+          left: sidePadding + 11,
+          bottom: centreLine + 76,
+          child: IgnorePointer(child: _status()),
+        ),
+        Positioned(
+          right: sidePadding + 9,
+          bottom: centreLine + 69.8,
+          child: _heart(),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: centreLine + 26,
+          child: Center(
+            child: _PicksPill(
+              picks: picks,
+              onTap: onOpenPicks ?? () {},
+              presence: presence,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _status() {
+    final pillPresence =
+        presence *
+            ((current.hasPill ? 1 - change : 0.0) + (next.hasPill ? change : 0.0))
+                .clamp(0.0, 1.0);
+    // A person without a pill has no words to change to or from.
+    final from = current.hasPill ? current.pill : next.pill;
+    final to = next.hasPill ? next.pill : current.pill;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (pillPresence > 0.01) ...[
+          Transform.scale(
+            scale: 0.92 + 0.08 * pillPresence,
+            alignment: Alignment.centerLeft,
+            child: _Glass(
+              radius: 13.5,
+              tint: Colors.white.withValues(alpha: 0.80),
+              blur: 0,
+              presence: pillPresence,
+              child: SizedBox(
+                height: 27,
+                child: from == to
+                    ? _pillLabel(from)
+                    : _Blend(
+                  from: _pillLabel(from),
+                  to: _pillLabel(to),
+                  progress: change,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Padding(
+          padding: const EdgeInsets.only(left: 2.6),
+          child: Opacity(opacity: presence, child: _intro()),
+        ),
+      ],
+    );
+  }
+
+  Widget _pillLabel((String, String) pill) => Padding(
+    padding: const EdgeInsets.only(left: 11, right: 8.5),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 190),
+          child: Text(
+            pill.$1,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11.2,
+              height: 1,
+              fontWeight: FontWeight.w600,
+              color: Colors.black,
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(pill.$2, style: const TextStyle(fontSize: 12.5, height: 1)),
+      ],
+    ),
+  );
+
+  Widget _intro() {
+    Widget text(String value) => Text(
+      value,
+      maxLines: 1,
+      softWrap: false,
+      style: TextStyle(
+        fontSize: 10.2,
+        height: 1,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.75,
+        color: Colors.white.withValues(alpha: 0.86),
+        shadows: const [Shadow(color: Color(0x59000000), blurRadius: 6)],
+      ),
+    );
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+    return Semantics(
+      label: 'Introduction ${_shown.position} of $total',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          text('INTRO'),
+          const SizedBox(width: 3.2),
+          current.position == next.position
+              ? text(twoDigits(current.position))
+              : _Blend(
+            from: text(twoDigits(current.position)),
+            to: text(twoDigits(next.position)),
+            progress: change,
+            rise: 7,
+          ),
+          const SizedBox(width: 3.2),
+          text('/ ${twoDigits(total)}'),
+        ],
+      ),
+    );
+  }
+
+  Widget _heart() {
+    final liked =
+        (current.isPick ? 1 - change : 0.0) + (next.isPick ? change : 0.0);
+
+    return Semantics(
+      button: true,
+      label: _shown.isPick ? 'You chose ${_shown.name}' : 'Like ${_shown.name}',
+      child: Transform.scale(
+        scale: 1 + pulse * 0.10,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onLike,
+          // A swipe may also start on the heart.
+          onPanStart: onPanStart,
+          onPanUpdate: onPanUpdate,
+          onPanEnd: onPanEnd,
+          child: SizedBox.square(
+            dimension: 64.7,
+            child: _Glass(
+              radius: 32.35,
+              tint: Color.lerp(
+                Colors.white.withValues(alpha: 0.15),
+                _pink.withValues(alpha: 0.72),
+                liked.clamp(0.0, 1.0),
+              )!,
+              blur: 12,
+              edge: 0.9,
+              presence: presence,
+              child: Center(child: BrandGlyph(heartShape, color: Colors.white)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Changes one line of content into another as [progress] goes from 0 to 1. The
+/// width follows, and [rise] moves the content up a little as it changes.
+class _Blend extends StatelessWidget {
+  final Widget from;
+  final Widget to;
+  final double progress;
+  final double rise;
+
+  const _Blend({
+    required this.from,
+    required this.to,
+    required this.progress,
+    this.rise = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (progress <= 0) return from;
+    if (progress >= 1) return to;
+
+    Widget room(Widget child, double share) => Align(
+      alignment: Alignment.centerLeft,
+      widthFactor: share,
+      child: Opacity(opacity: 0, child: child),
+    );
+    Widget layer(Widget child, double opacity, double shift) =>
+        Positioned.fill(
+          child: OverflowBox(
+            alignment: Alignment.centerLeft,
+            minWidth: 0,
+            maxWidth: double.infinity,
+            child: Transform.translate(
+              offset: Offset(0, shift),
+              child: Opacity(opacity: opacity.clamp(0.0, 1.0), child: child),
+            ),
+          ),
+        );
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Unseen. Gives the width between the two.
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [room(from, 1 - progress), room(to, progress)],
+        ),
+        layer(from, 1 - progress / 0.55, -rise * progress),
+        layer(to, (progress - 0.45) / 0.55, rise * (1 - progress)),
+      ],
+    );
+  }
+}
+
+/// Background blur that grows from nothing at the top to very soft at the
+/// bottom. It blurs whatever is behind it live, with no visible starting line.
+///
+/// Each step blurs the result of the one before, and fades in down the page.
+class _ProgressiveBlur extends StatelessWidget {
+  /// Blur, where it starts and where it is complete, as shares of the height.
+  static const List<(double, double, double)> _steps = [
+    (2.5, 0.00, 0.34),
+    (9, 0.14, 0.54),
+    (28, 0.36, 0.82),
+  ];
+
+  final double strength;
+  const _ProgressiveBlur({this.strength = 1});
+
+  @override
+  Widget build(BuildContext context) {
+    if (strength <= 0) return const SizedBox.shrink();
+
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        final height = constraints.maxHeight;
+        return Stack(
+          children: [
+            for (final (sigma, start, end) in _steps)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: height * (1 - start),
+                child: ClipRect(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                    // Painted into the blurred picture itself, this keeps only
+                    // as much of it as the fade allows at each height.
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      willChange: true,
+                      painter: _EasedFadePainter(
+                        strength: strength,
+                        end: (end - start) / (1 - start),
+                        blendMode: BlendMode.dstIn,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            // A soft dim keeps white text and icons readable on bright photos.
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _EasedFadePainter(strength: strength * 0.48, end: 0.80),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Black that eases in from the top, slow at both ends so no edge shows.
+class _EasedFadePainter extends CustomPainter {
+  static const int _stops = 12;
+
+  final double strength;
+
+  /// Share of the height at which [strength] is reached.
+  final double end;
+  final BlendMode blendMode;
+
+  const _EasedFadePainter({
+    required this.strength,
+    required this.end,
+    this.blendMode = BlendMode.srcOver,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..blendMode = blendMode
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            for (var i = 0; i <= _stops; i++)
+              Colors.black.withValues(
+                alpha: strength * Curves.easeInOut.transform(i / _stops),
+              ),
+          ],
+          stops: [for (var i = 0; i <= _stops; i++) end * i / _stops],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_EasedFadePainter oldDelegate) =>
+      oldDelegate.strength != strength ||
+          oldDelegate.end != end ||
+          oldDelegate.blendMode != blendMode;
 }
 
 /// Marks someone the user has chosen, on cards and on the full profile.
@@ -3639,19 +4403,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                       ),
                                       if (p.isVerified) ...[
                                         const SizedBox(width: 7),
-                                        Container(
-                                          width: 19,
-                                          height: 19,
-                                          decoration: const BoxDecoration(
-                                            color: Color(0xFF1D9BF0),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(
-                                            Icons.check_rounded,
-                                            size: 13,
-                                            color: Colors.white,
-                                          ),
-                                        ),
+                                        const _VerifiedBadge(size: 20),
                                       ],
                                     ],
                                   ),
@@ -3696,7 +4448,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             padding: EdgeInsets.all(isSelected ? 2 : 0),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFF5CE1B6)
+                                  ? const Color(0xFF6DE5B5)
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(17),
                             ),
@@ -3738,7 +4490,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF5CE1B6)
+                              color: const Color(0xFF6DE5B5)
                                   .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(999),
                             ),
@@ -3954,7 +4706,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _isMatch
-                    ? const Color(0xFF5CE1B6)
+                    ? const Color(0xFF6DE5B5)
                     : const Color(0xFF1C1C1E),
                 foregroundColor: _isMatch ? Colors.black : Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -4001,7 +4753,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF5CE1B6),
+                    backgroundColor: const Color(0xFF6DE5B5),
                     foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
